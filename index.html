@@ -27,34 +27,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+  /* ブラウザーやOSのライト／ダークの設定によらず、ダークの配色に固定 */
   :root {
-    --paper: #e8ecef;
-    --panel: #f4f6f7;
-    --ink: #13233a;
-    --ink-soft: #4b5b70;
-    --rule: #b9c3cc;
-    --brass: #8a6412;
-    --brass-ink: #6e4e0a;
-    --brass-bg: #f0e3bf;
-    --ok: #1f6b4a;
-    --off: #5d6772;
+    color-scheme: dark;
+    --paper: #0f1a2a;
+    --panel: #16243a;
+    --ink: #e6ebf0;
+    --ink-soft: #9fb0c2;
+    --rule: #2c3d55;
+    --brass: #e0b95a;
+    --brass-ink: #e0b95a;
+    --brass-bg: #3a3118;
+    --ok: #6fd0a2;
+    --off: #8493a5;
     --sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --paper: #0f1a2a;
-      --panel: #16243a;
-      --ink: #e6ebf0;
-      --ink-soft: #9fb0c2;
-      --rule: #2c3d55;
-      --brass: #e0b95a;
-      --brass-ink: #e0b95a;
-      --brass-bg: #3a3118;
-      --ok: #6fd0a2;
-      --off: #8493a5;
-    }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -246,11 +233,11 @@
 ゲームモードでは、ジョイスティックがゲームパッドとして認識されます（Windowsのみ）。</p>
           <div class="links">
             <div class="grp">
-            <a class="btn solid" href="https://cyberdeckarsenal.booth.pm/items/9230948">BOOTH で見る</a>
+            <a class="btn" href="https://cyberdeckarsenal.booth.pm/items/9230948">BOOTH で見る</a>
             <a class="btn" href="https://shop.yushakobo.jp/products/18707">遊舎工房で見る</a>
             </div>
             <div class="grp">
-            <a class="btn" href="gbc24_3d_viewer.html">3D で見る</a>
+            <a class="btn solid" href="gbc24_3d_viewer.html">3D で見る</a>
             <a class="btn" href="https://github.com/kushima8/GBC24">説明書・3Dデータ</a>
             </div>
           </div>
