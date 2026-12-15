@@ -1,0 +1,13 @@
+GBC24 Viewer（ブラウザ版）— 第三者のソフトウェアのライセンス / Third-party notices
+
+GBC24 Viewer（ブラウザ版）は、GBC24 Viewer（PC 版、Viewer/Source）をブラウザ用に移植したものです。
+本体とそのソースは CC BY-NC-SA 4.0 です（LICENSE.txt）。
+GBC24 Viewer (web) is an adaptation of GBC24 Viewer (PC, Viewer/Source), ported to run in a web browser.
+It is licensed under CC BY-NC-SA 4.0 (see LICENSE.txt).
+
+ただし、次のものは GBC24 Viewer の一部ではなく、それぞれのライセンスに従います。
+The following components are not covered by that license and remain under their own licenses.
+
+1. Noto Sans JP（fonts/。ビューアーで使う字だけに絞り、名前を「GBC24 Noto Sans JP」に変えています）
+   Copyright © 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.
+   SIL Open Font License, Version 1.1 — 全文は fonts/OFL.txt / full text in fonts/OFL.txt

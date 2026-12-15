@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GBC24 Viewer</title>
+<meta name="description" content="GBC24 の入力をブラウザで表示するビューアー (WebHID)">
+<meta name="theme-color" content="#16181B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <div id="title">GBC24 Viewer</div>
+  <div id="tools" role="toolbar" aria-label="操作"></div>
+  <div id="right"></div>
+</header>
+<div id="menu" role="menu" hidden></div>
+<main id="stage"><div id="band" role="search" hidden></div><canvas id="board" aria-label="GBC24 の表示"></canvas></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div id="dlgBtns"></div></form></dialog>
+<noscript><p style="color:#fff;padding:1em">このページは JavaScript を使います。</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
