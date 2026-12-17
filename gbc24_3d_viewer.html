@@ -110,6 +110,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <div class="row" id="opts"><span class="lab">表示</span></div>
   <div class="row" id="units"><span class="lab">操作部</span></div>
   <div class="row" id="knobs"><span class="lab">ノブ</span></div>
+  <div class="row" id="live" style="display:none"><span class="lab">入力</span></div>
   <div class="row" id="colors"><span class="lab">色</span></div>
   <p class="foot">形状は参考です。寸法や細部は実物と異なる場合があります。<br>一部の部品は省略しています。<br>色は参考です。実物とは見え方が異なる場合があります。<br>チャコール（黒）以外は参考色で、需要があれば展開するかもしれない色です。<br>ケースなどの3Dデータ：<a href="https://github.com/kushima8/GBC24/tree/main/STL" target="_blank" rel="noopener">GBC24 STL</a>（CC BY-NC-SA 4.0）　作者：電脳甲板工廠（九嶋 八）　<a href="https://github.com/kushima8/GBC24/blob/main/Documents/buildguide_pre-soldered.md" target="_blank" rel="noopener">ビルドガイド</a><br>このページでは、アクセス状況を把握するために Google アナリティクスを使用しています。</p>
 </div>
@@ -1377,8 +1378,10 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;}
   function tick(){
     if(anim){if(!anim.s){anim.s=performance.now();anim.a=new THREE.Spherical().setFromVector3(anim.p0.clone().sub(anim.t0));anim.b=new THREE.Spherical().setFromVector3(anim.p1.clone().sub(anim.t1));anim.d=anim.b.theta-anim.a.theta;if(anim.d>Math.PI)anim.d-=2*Math.PI;if(anim.d<-Math.PI)anim.d+=2*Math.PI;}anim.t=Math.min(1,(performance.now()-anim.s)/750);var e=ease(anim.t);controls.target.lerpVectors(anim.t0,anim.t1,e);camera.position.setFromSpherical(new THREE.Spherical(anim.a.radius+(anim.b.radius-anim.a.radius)*e,anim.a.phi+(anim.b.phi-anim.a.phi)*e,anim.a.theta+anim.d*e)).add(controls.target);if(anim.t>=1)anim=null;}
-    controls.update();renderer.render(scene,camera);updLabels();updParts();requestAnimationFrame(tick);
+    controls.update();if(window.GBC3D&&GBC3D.onFrame)GBC3D.onFrame();renderer.render(scene,camera);updLabels();updParts();requestAnimationFrame(tick);
   }
+  // 入力の表示（gbc24_3d_live.js）から部品を動かすための入口
+  window.GBC3D={THREE:THREE,scene:scene,byTag:byTag,state:state,meta:data.meta,apply:apply,say:say,baseNote:baseNote,free:function(){anim=null;cur='';sync();},onFrame:null};
   tick();
 })();
 </script>
@@ -1394,5 +1397,6 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   all();
 })();
 </script>
+<script type="module" src="gbc24_3d_live.js"></script>
 </body>
 </html>
