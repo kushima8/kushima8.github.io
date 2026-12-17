@@ -21,15 +21,7 @@ GBC24 の入力を、ブラウザで表示するビューアーです。PC 版�
 
 ブラウザでは作れないもの（透過・クリックを通す・トレイ・ホットキー・OBS ブラウザソース）と、ページでは要らないもの（拡大率）は入れていません。
 
-## 中身
+## ライセンス
 
-| ファイル | 役目 |
-|---|---|
-| `index.html`・`style.css` | ページ |
-| `js/app.js` | ヘッダー・設定・キーの詳しい情報・小窓 |
-| `js/comm.js`・`js/hid.js`・`js/ticker.js` | GBC24 とのやり取り（Raw HID、Usage Page 0xFF60） |
-| `js/view.js`・`js/txt.js` | 本体の絵 |
-| `js/proto.js`・`js/model.js`・`js/labels.js`・`js/keynames.js`・`js/geom.js` | 取り決め・データ・キーの表示名・配置（PC 版から移植） |
-| `js/hub.js` | 設定・別名称（ブラウザの localStorage に保存） |
-| `sw.js`・`manifest.webmanifest`・`icons/` | アプリとして入れる・オフラインで開く |
-| `fonts/` | Noto Sans
+- GBC24 Viewer（ブラウザ版）：CC BY-NC-SA 4.0（GBC24 のリポジトリと同じ。全文は `LICENSE.txt`）。PC 版（Viewer/Source）をブラウザ用に移植したものです
+- Noto Sans JP：SIL Open Font License 1.1（`fonts/OFL.txt`）。使う字だけに絞り、名前を「GBC24 Noto Sans JP」に変えています（`THIRD-PARTY-NOTICES.txt`）
