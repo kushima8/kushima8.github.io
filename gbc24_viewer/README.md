@@ -21,18 +21,6 @@ GBC24 の入力を、ブラウザで表示するビューアーです。PC 版�
 
 ブラウザでは作れないもの（透過・クリックを通す・トレイ・ホットキー・OBS ブラウザソース）と、ページでは要らないもの（拡大率）は入れていません。
 
-## 公開のしかた（kushima8.github.io）
-
-1. この `gbc24_viewer` フォルダーを、kushima8.github.io リポジトリの一番上に置きます（`gbc24_viewer/index.html` になるように。`index.html`・`gbc24_3d_viewer.html` と同じ所）。
-2. push します。Pages の設定は今のままで変えません。
-3. 数分で上の URL から開けます。
-
-ビルドの道具は要りません。ファイルを差し替えて push すれば、そのまま更新されます。
-
-## 新しい版を出すとき
-
-- `js/hub.js` の `APP_VERSION` と、`sw.js` の `VERSION` を変えます（`sw.js` の `VERSION` を変えないと、オフライン用に取っておいた古い部品が残ることがあります）。
-
 ## 中身
 
 | ファイル | 役目 |
@@ -44,9 +32,4 @@ GBC24 の入力を、ブラウザで表示するビューアーです。PC 版�
 | `js/proto.js`・`js/model.js`・`js/labels.js`・`js/keynames.js`・`js/geom.js` | 取り決め・データ・キーの表示名・配置（PC 版から移植） |
 | `js/hub.js` | 設定・別名称（ブラウザの localStorage に保存） |
 | `sw.js`・`manifest.webmanifest`・`icons/` | アプリとして入れる・オフラインで開く |
-| `fonts/` | Noto Sans JP（よく使う字だけに絞ったもの） |
-
-## ライセンス
-
-- GBC24 Viewer（ブラウザ版）：CC BY-NC-SA 4.0（GBC24 のリポジトリと同じ。全文は `LICENSE.txt`）。PC 版（Viewer/Source）をブラウザ用に移植したものです
-- Noto Sans JP：SIL Open Font License 1.1（`fonts/OFL.txt`）。使う字だけに絞り、名前を「GBC24 Noto Sans JP」に変えています（`THIRD-PARTY-NOTICES.txt`）
+| `fonts/` | Noto Sans
