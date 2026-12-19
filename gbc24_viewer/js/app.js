@@ -1162,7 +1162,6 @@ function tabAbout(c) {
   c.append(el('div', { class: 'brow' }, btn('使い方をもう一度見る', () => showGuide()), btn('つなぎ方を確かめる', () => showConnectHelp()), btn('診断情報をコピー', () => copyDiag())));
   c.append(note('うまく動かないときは「診断情報をコピー」を押して、知らせるときに貼ってください（別名称やキーの割り当ては入りません）。'));
   c.append(el('a', { class: 'link', href: MANUAL_URL, target: '_blank', rel: 'noopener' }, '説明書（ブラウザ版）を開く'));
-  c.append(el('a', { class: 'link', href: 'https://github.com/kushima8/GBC24/blob/main/Viewer/Manual/GBC24Viewer_説明書.md', target: '_blank', rel: 'noopener' }, '説明書（PC 版）を開く'));
   c.append(sec('ライセンス'));
   c.append(el('div', { class: 'v pre' }, 'GBC24 Viewer（PC 版 Viewer/Source をブラウザ用に移植したもの）：CC BY-NC-SA 4.0（GBC24 のリポジトリと同じ）\nNoto Sans JP（使う字だけに絞ったもの）：SIL Open Font License 1.1'));
   c.append(el('a', { class: 'link', href: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja', target: '_blank', rel: 'noopener' }, 'CC BY-NC-SA 4.0 を開く'));
