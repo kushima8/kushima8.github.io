@@ -222,7 +222,7 @@ class Poller {
 /** 対応していないファームや新しすぎるファーム: 抜き差しされるまで待つ */
 async function waitWhile(l) {
   setLink(l);
-  while (!hub.demo) {
+  while (!hub.demo && !hub.manualOff) {
     await waitMs(1000);
     if (!(await viaCmd(q(0x01)))) break;
   }
@@ -362,6 +362,13 @@ async function loop() {
     return;
   }
   if (!hidSupported()) { setLink(Link.NO_WEBHID); await Promise.race([sleep(1000), kickP]); return; }
+  if (hub.manualOff) { // 「切断する」: 通信を止めて、GBC24 を手放す (割り当ては薄く残す)
+    await link.close();
+    setPresent(!!(await findGranted()));
+    setLink(Link.OFF);
+    await Promise.race([sleep(1000), kickP]);
+    return;
+  }
   if (!link.isOpen()) {
     const all = await findAllGranted();
     if (hub.deviceCount !== all.length) { hub.deviceCount = all.length; hub.notifyChanged(); }
@@ -391,7 +398,7 @@ async function loop() {
   let tConfig = 0, tKeymap = now();
   let unlocking = ir.reply === P.Reply.BUSY;
   let lastCfg = new Uint8Array(32), cfgValid = false;
-  while (!hub.demo && link.isOpen() && !hub.reqReopen) {
+  while (!hub.demo && !hub.manualOff && link.isOpen() && !hub.reqReopen) {
     const t = now();
     if (unlocking) {
       resp = await vialCmd(0x07, 0, 0);

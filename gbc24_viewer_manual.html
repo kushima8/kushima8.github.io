@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBC24 Viewer ブラウザ版 説明書 | 電脳甲板工廠</title>
+<meta name="description" content="GBC24 で押したキーをブラウザの画面に映す「GBC24 Viewer ブラウザ版」の説明書。つなぎ方、画面の見方、別名称、小窓、設定、困ったときの対処をまとめています。">
+<meta property="og:title" content="GBC24 Viewer ブラウザ版 説明書">
+<meta property="og:description" content="GBC24 で押したキーをブラウザの画面に映す「GBC24 Viewer ブラウザ版」の説明書。">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://kushima8.github.io/img/gbc24_viewer_manual/00_cover.png">
+<meta name="theme-color" content="#0f1a2a">
+<link rel="icon" href="gbc24_viewer/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 製品一覧のページ（index.html）と同じ配色・書体。ライト／ダークの設定によらずダークに固定 */
+  :root {
+    color-scheme: dark;
+    --paper: #0f1a2a;
+    --panel: #16243a;
+    --ink: #e6ebf0;
+    --ink-soft: #9fb0c2;
+    --rule: #2c3d55;
+    --brass: #e0b95a;
+    --brass-bg: #3a3118;
+    --sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.85; }
+  a { color: var(--brass); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  a:hover { color: #f2d489; }
+  a:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+  p, li, h1, h2, h3, figcaption, td, th { word-break: auto-phrase; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+  .top { border-bottom: 1px solid var(--rule); padding: 14px 0; font-size: 14px; }
+  .top .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .top .brand { font-weight: 700; color: var(--ink); text-decoration: none; margin-right: auto; }
+  .top a { color: var(--ink-soft); }
+
+  h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.35; margin: 40px 0 8px; font-weight: 900; }
+  h1 small { display: block; font-size: 14px; font-weight: 500; color: var(--brass); letter-spacing: 0.08em; margin-bottom: 6px; }
+  .lead { font-size: 17px; margin: 0 0 20px; }
+  h2 { font-size: 23px; line-height: 1.45; margin: 64px 0 16px; padding: 0 0 10px; border-bottom: 2px solid var(--brass); font-weight: 700; }
+  h2 .no { color: var(--brass); font-family: var(--mono); font-weight: 500; margin-right: 0.5em; }
+  h3 { font-size: 18px; line-height: 1.5; margin: 36px 0 10px; padding-left: 12px; border-left: 4px solid var(--brass); font-weight: 700; }
+  h4 { font-size: 16px; margin: 24px 0 8px; color: var(--brass); }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 16px; padding-left: 1.5em; }
+  li { margin: 4px 0; }
+  strong { color: #fff; font-weight: 700; }
+  code, kbd { font-family: var(--mono); font-size: 0.9em; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05em 0.4em; white-space: nowrap; }
+  .note { color: var(--ink-soft); font-size: 15px; }
+
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
+  .btn { display: inline-block; padding: 8px 18px; border: 1px solid var(--brass); border-radius: 6px; color: var(--brass); text-decoration: none; font-weight: 700; }
+  .btn.solid { background: var(--brass); color: #1a1405; }
+  .btn:hover { background: var(--brass-bg); color: var(--brass); }
+  .btn.solid:hover { background: #f2d489; color: #1a1405; }
+
+  .spec { list-style: none; padding: 14px 18px; margin: 0 0 20px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+  .spec li { margin: 2px 0; }
+  .spec b { display: inline-block; min-width: 11.5em; color: var(--ink-soft); font-weight: 500; }
+
+  .box { background: var(--brass-bg); border: 1px solid var(--brass); border-radius: 8px; padding: 12px 16px; margin: 0 0 18px; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+
+  nav.toc { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px 14px 22px; margin: 28px 0 0; }
+  nav.toc h2 { font-size: 16px; margin: 0 0 6px; padding: 0; border: 0; color: var(--ink-soft); }
+  nav.toc ol { margin: 0; columns: 2; column-gap: 28px; }
+  nav.toc li { break-inside: avoid; margin: 2px 0; }
+  nav.toc a { color: var(--ink); }
+  nav.toc a:hover { color: var(--brass); }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+
+  figure { margin: 18px 0 22px; text-align: center; }
+  figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; background: #202124; }
+  figure.s img { max-width: min(100%, 520px); }
+  figure.m img { max-width: min(100%, 640px); }
+  figcaption { font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
+
+  .tbl { overflow-x: auto; margin: 0 0 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.7; }
+  th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+  td:first-child { white-space: nowrap; }
+  td.wrapok { white-space: normal; }
+  .steps > li { margin: 8px 0; }
+
+  details { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 16px; margin: 0 0 20px; }
+  summary { cursor: pointer; font-weight: 700; color: var(--brass); }
+  details figure { margin-top: 10px; }
+
+  .totop { text-align: right; font-size: 14px; margin: 20px 0 0; }
+  footer { border-top: 1px solid var(--rule); margin-top: 72px; padding: 24px 0 40px; color: var(--ink-soft); font-size: 14px; }
+  footer p { margin: 0 0 4px; }
+  @media print { body { background: #fff; color: #000; } .top, .totop, .btnrow { display: none; } }
+</style>
+</head>
+<body id="top">
+
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="./">電脳甲板工廠</a>
+    <a href="gbc24_viewer/">GBC24 Viewer（ブラウザ版）</a>
+    <a href="gbc24_3d_viewer.html">3D ビューア</a>
+    <a href="https://github.com/kushima8/GBC24">GitHub</a>
+  </div>
+</div>
+
+<main class="wrap">
+
+<h1><small>GBC24 VIEWER / BROWSER</small>GBC24 Viewer ブラウザ版 説明書</h1>
+
+<p class="lead">GBC24 Viewer ブラウザ版は、GBC24 で押したキーをブラウザの画面に映すページです。<br>
+キーを押すと、画面の同じ場所のキーが光ります。<br>
+インストールは要りません。ページを開いて、GBC24 を選ぶだけで使えます。</p>
+
+<div class="btnrow">
+  <a class="btn solid" href="gbc24_viewer/">GBC24 Viewer（ブラウザ版）を開く</a>
+</div>
+
+<figure class="s"><img src="img/gbc24_viewer_manual/00_cover.png" width="1020" height="1140" alt="GBC24 Viewer ブラウザ版の画面"><figcaption>GBC24 Viewer ブラウザ版の画面（本書の画面は、デモ表示で撮っています）</figcaption></figure>
+
+<ul class="spec">
+  <li><b>版</b>1.0.0-web</li>
+  <li><b>使えるブラウザ</b>PC（Windows・macOS・Linux・Chromebook）の Chrome と Edge</li>
+  <li><b>小窓</b>Chrome・Edge の 116 以降</li>
+  <li><b>使えるファームウェア</b>GBC24 の QMK 版（Remap で設定するもの）。Vial 版でも使えます（<a href="#vial">13 章</a>）</li>
+  <li><b>画面の言葉</b>日本語のみ</li>
+</ul>
+
+<p>本書は、<strong>QMK 版のファームウェアと Remap を使う前提</strong>で説明します。<br>
+GBC24 本体のつなぎ方や Remap の使い方は、<a href="https://github.com/kushima8/GBC24/blob/main/Documents/GBC24_接続・設定マニュアル.md">接続・設定マニュアル</a>をご覧ください。</p>
+
+<p class="note">Windows 用のアプリ（EXE 版）と Android 版もあります。<a href="https://github.com/kushima8/GBC24/blob/main/Viewer/Manual/GBC24Viewer_説明書.md">EXE 版の説明書</a>・<a href="https://github.com/kushima8/GBC24/blob/main/Viewer/Android/Manual/GBC24Viewer_Android版_説明書.md">Android 版の説明書</a>は GitHub にあります。EXE 版との違いは <a href="#diff">14 章</a>にまとめています。</p>
+
+<nav class="toc" aria-label="もくじ">
+  <h2>もくじ</h2>
+  <ol>
+    <li><a href="#prepare">はじめに準備すること</a></li>
+    <li><a href="#connect">開いてつなぐ</a></li>
+    <li><a href="#screen">画面の見方</a></li>
+    <li><a href="#keys">キーの文字の読み方</a></li>
+    <li><a href="#header">上のボタン（ヘッダー）とメニュー</a></li>
+    <li><a href="#remap">Remap でキー配置を変えるとき（大事）</a></li>
+    <li><a href="#arr">並びと大きさを変える</a></li>
+    <li><a href="#alias">キーに好きな名前を付ける（別名称）</a></li>
+    <li><a href="#pip">小窓で使う（配信・お絵かき）</a></li>
+    <li><a href="#tools">便利な機能</a></li>
+    <li><a href="#settings">設定</a></li>
+    <li><a href="#trouble">困ったとき</a></li>
+    <li><a href="#vial">Vial 版を使っている方へ（おまけ）</a></li>
+    <li><a href="#diff">EXE 版との違い</a></li>
+    <li><a href="#data">設定の保存・ライセンス</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ 1 -->
+<h2 id="prepare"><span class="no">1.</span>はじめに準備すること</h2>
+
+<h3>■ ファームウェアを最新版にする</h3>
+<p>GBC24 Viewer は、GBC24 から「どのキーが押されたか」を受け取って表示します。<br>
+古いファームウェアでは、この情報が出ません。<br>
+<strong>先に、GBC24 のファームウェアを最新版に更新してください。</strong></p>
+<p>手順は、<a href="https://github.com/kushima8/GBC24/blob/main/Documents/GBC24_ファームウェア書き込みマニュアル.md">ファームウェア書き込み（更新）マニュアル</a>をご覧ください。<br>
+ジョイスティックの GBC24 は joystick、トラックボールの GBC24 は trackball のファイルを使います。</p>
+
+<h3>■ ブラウザを用意する</h3>
+<p>PC の <strong>Chrome</strong> か <strong>Edge</strong> で使います。<br>
+Firefox・Safari と、スマホ・タブレットのブラウザでは、GBC24 とつなげません（見た目だけなら、デモ表示で確かめられます）。</p>
+<p class="note">※Android のスマホ・タブレットで使うときは、Android 版の GBC24 Viewer をお使いください。</p>
+
+<h3>■ インストールは要りません</h3>
+<p>ダウンロードするものはありません。次のページを開くだけです。</p>
+<p><a href="gbc24_viewer/">https://kushima8.github.io/gbc24_viewer/</a></p>
+
+<!-- ============================================================ 2 -->
+<h2 id="connect"><span class="no">2.</span>開いてつなぐ</h2>
+
+<h3>① GBC24 を USB でつなぐ</h3>
+<p>GBC24 を PC に USB でつなぎます。</p>
+
+<h3>② ページを開く</h3>
+<p>Chrome か Edge で、<a href="gbc24_viewer/">GBC24 Viewer（ブラウザ版）</a>を開きます。</p>
+
+<h3>③ 初めての起動では、案内が出ます</h3>
+<p>初めて開いたときだけ、使い方の案内が 1 枚出ます。読んだら「閉じる」を押してください。<br>
+案内の下の「詳しい使い方は、説明書（ブラウザ版）を開く」を押すと、この説明書が開きます。</p>
+<figure class="m"><img src="img/gbc24_viewer_manual/13_guide.png" width="840" height="759" alt="初回の案内"><figcaption>初回の案内</figcaption></figure>
+<p class="note">※もう一度見たいときは、設定 →「このページについて」→「使い方をもう一度見る」を押します。</p>
+
+<h3>④ GBC24 を選ぶ</h3>
+<p>初めは「GBC24 とつながっていません」と出ています。</p>
+<ol class="steps">
+  <li>画面の「<strong>ここを押すと、GBC24 を選ぶ窓が出ます</strong>」を押します。</li>
+  <li>ブラウザの窓に出てくる一覧から「GBC24」を選んで、「接続」を押します。</li>
+</ol>
+<figure class="m"><img src="img/gbc24_viewer_manual/01_connect.png" width="1020" height="705" alt="GBC24 とつながっていないときの画面"><figcaption>ここを押すと、GBC24 を選ぶ窓が出ます</figcaption></figure>
+<p>GBC24 のキー配置が出ます。GBC24 のキーを押してみてください。<br>
+<strong>画面のキーがオレンジ色に光れば成功です。</strong></p>
+<p>GBC24 を選ぶのは、<strong>初めの 1 回だけ</strong>です。次からは、ページを開くだけでつながります。<br>
+ページを開いたまま GBC24 を抜き差ししても、自動でつなぎ直します。</p>
+<p class="note">※選ぶ窓は、右クリックのメニュー（または右上の「⋮」）の「GBC24 を選ぶ…」からも出せます。<br>
+※選ぶ窓に GBC24 が出てこないときは、<a href="#trouble">12 章</a>をご覧ください。</p>
+
+<h3>■ GBC24 をつながずに見た目を確かめる（デモ表示）</h3>
+<p>右クリックのメニュー（または右上の「⋮」）の「デモ表示」を選ぶと、GBC24 をつながなくても、動きの見本が出ます。「デモ表示（トラックボール）」は、トラックボールの GBC24 の見本です。</p>
+<ul>
+  <li>デモ表示は、GBC24 がつながっていないときだけ使えます。</li>
+  <li>デモ中に GBC24 をつなぐと、デモは自動で止まり、そのまま GBC24 につなぎます。</li>
+  <li>もう一度「デモ表示」を選ぶと、デモを止めます。</li>
+</ul>
+
+<h3>■ 終わるとき</h3>
+<p>ブラウザのタブを閉じます。設定は自動で保存されています。</p>
+
+<!-- ============================================================ 3 -->
+<h2 id="screen"><span class="no">3.</span>画面の見方</h2>
+
+<figure class="s"><img src="img/gbc24_viewer_manual/02_main.png" width="1020" height="1140" alt="各部の名前"><figcaption>各部の名前</figcaption></figure>
+
+<div class="tbl"><table>
+  <tr><th>番号</th><th>名前</th><th>何が出るか</th></tr>
+  <tr><td>①</td><td>ヘッダー</td><td class="wrapok">よく使うボタンが並んでいます（<a href="#header">5 章</a>）。左端の題名には、今の状態（未接続・読み取り中・ロック中・デモなど）が出ます</td></tr>
+  <tr><td>②</td><td>レイヤーのタブ</td><td class="wrapok">今のレイヤーがオレンジ色になります。タブを押すと、そのレイヤーのキー配置を見られます</td></tr>
+  <tr><td>③</td><td>キー</td><td class="wrapok">GBC24 のキーと同じ並びです。押したキーがオレンジ色に光ります</td></tr>
+  <tr><td>④</td><td>ジョイスティック</td><td class="wrapok">倒した向きの矢印が光ります（斜め入力がオンで斜めに倒すと、2 つの矢印が光ります）。真ん中の丸は倒している向き、「押込」と書いた丸は押し込みです</td></tr>
+  <tr><td>⑤</td><td>ダイヤル</td><td class="wrapok">回すと、回した向きの札が水色に光り、針が動いて、外側の弧が伸びます。下の札は押し込み（押込）です</td></tr>
+  <tr><td>⑥</td><td>情報欄</td><td class="wrapok">ジョイスティックのモードや設定が出ます（下の表）</td></tr>
+</table></div>
+<p>トラックボールの GBC24 では、ジョイスティックの代わりに大きな丸が出ます。転がすと、中の点が流れます。</p>
+
+<h3>■ 情報欄の見方</h3>
+<div class="tbl"><table>
+  <tr><th>表示</th><th>意味</th></tr>
+  <tr><td>スティック</td><td class="wrapok">ジョイスティックの入力モード（デジタル 4 方向・マウス・アナログ）</td></tr>
+  <tr><td>デッドゾーン</td><td class="wrapok">倒しても反応しない範囲</td></tr>
+  <tr><td>斜め入力</td><td class="wrapok">デジタル 4 方向のときに斜めを入力するか（オフ／オン 角度／オン 軸別）。オン 軸別のときは斜めしきい値も出ます</td></tr>
+  <tr><td>キャリブ</td><td class="wrapok">キャリブレーション（中心と可動域）を保存しているか</td></tr>
+  <tr><td>マウス速度</td><td class="wrapok">マウスモードのときのカーソルの速さ</td></tr>
+</table></div>
+<p>斜め入力は、デジタル 4 方向のときだけ効きます。マウス・アナログのときは薄く出ます。斜め入力に対応していない古いファームウェアでは「—」と出ます。<br>
+トラックボールの GBC24 では、CPI・スクロール・自動マウス・設定の保存が出ます。</p>
+<p class="note">※出す項目は、設定の「通常の表示」で選べます。GBC24 に入っているファームウェアは、設定の「このページについて」で見られます。</p>
+
+<h3>■ レイヤーのタブについて</h3>
+<ul>
+  <li>タブを押すと、ほかのレイヤーのキー配置を見られます。</li>
+  <li>GBC24 のキーを押すと、今のレイヤーの表示に戻ります。</li>
+  <li>「既定」の印が付いたタブは、GBC24 の電源を入れたときのレイヤーです。</li>
+  <li>レイヤーに名前を付けると、「1：ブラシ」のように出ます（設定の「レイヤーとキーの名前」）。</li>
+</ul>
+
+<!-- ============================================================ 4 -->
+<h2 id="keys"><span class="no">4.</span>キーの文字の読み方</h2>
+
+<p>キーの中の文字は、大きい字と、上下の小さい字でできています。読み方は EXE 版と同じです。</p>
+<div class="tbl"><table>
+  <tr><th>見え方</th><th>意味</th></tr>
+  <tr><td class="wrapok">上に小さく「Ctrl」、大きく「S」</td><td class="wrapok"><strong>一緒に押すキー</strong>です。このキーは <code>Ctrl+S</code> を送ります</td></tr>
+  <tr><td class="wrapok">大きく「A」、下に小さく「長押し Shift」</td><td class="wrapok"><strong>押したときと長押ししたときで変わる</strong>キーです。押すと <code>A</code>、長押しすると <code>Shift</code></td></tr>
+  <tr><td class="wrapok">上の縁に「別名」、大きく「戻る」、下に小さく「Ctrl+Z」</td><td class="wrapok"><strong>自分で付けた名前</strong>（別名称）です。下の小さい字が元のキーです（<a href="#alias">8 章</a>）</td></tr>
+  <tr><td class="wrapok">「レイヤー1」の下に「押す間」</td><td class="wrapok">押している間だけ、レイヤー 1 になります（Remap の <code>MO(1)</code>）</td></tr>
+  <tr><td class="wrapok">「Ctrl」の下に「次の 1 回」</td><td class="wrapok">押したあと、次に押す 1 つのキーにだけ <code>Ctrl</code> が付きます（ワンショット）</td></tr>
+  <tr><td class="wrapok">大きく「X」、下に小さく「長押し L2」</td><td class="wrapok">押すと <code>X</code>、長押ししている間はレイヤー 2 になります</td></tr>
+  <tr><td class="wrapok">上の縁に「TD」</td><td class="wrapok">タップダンスのキーです（Vial 版。<a href="#vial">13 章</a>）</td></tr>
+</table></div>
+<p>覚え方：<br>
+<strong>上の小さい字 ＝ 一緒に押す</strong><br>
+<strong>下の小さい字 ＝ 長押ししたときの動き（「長押し」と書いてあります）、または元の名前</strong><br>
+<strong>上の縁の「別名」 ＝ 自分で付けた名前</strong></p>
+<p>このほか、次のような見え方があります。</p>
+<ul>
+  <li>点線の枠のキー：「透過」です。下のレイヤーのキーが効きます（効くキーを薄く出します）。</li>
+  <li>暗い面に点線の枠のキー：何も割り当てていません。</li>
+  <li>記号キーの刻印（<code>[</code> <code>@</code> <code>:</code> など）は、設定の「レイヤーとキーの名前」で JIS・US を選べます。</li>
+</ul>
+
+<!-- ============================================================ 5 -->
+<h2 id="header"><span class="no">5.</span>上のボタン（ヘッダー）とメニュー</h2>
+
+<h3>■ ヘッダーのボタン</h3>
+<p>ページのいちばん上に、ボタンが絵（または 1 文字）で並んでいます。<br>
+マウスを乗せると、ボタンの名前が出ます（タッチでは長押し）。オンになっているボタンは橙色、今は押せないボタンは薄く出ます。</p>
+<figure><img src="img/gbc24_viewer_manual/03_header.png" width="1350" height="126" alt="ヘッダーのボタン"><figcaption>ヘッダー</figcaption></figure>
+<div class="tbl"><table>
+  <tr><th>番号</th><th>ボタン</th><th>押すと</th></tr>
+  <tr><td>①</td><td>差し込み（切断する）</td><td class="wrapok">GBC24 との通信を止めます。Remap を使う前に押します。切断中は赤い斜めの線が付き、もう一度押すと再接続します（<a href="#remap">6 章</a>）</td></tr>
+  <tr><td>②</td><td>実・縦・横</td><td class="wrapok">キーの並べ方を変えます（<a href="#arr">7 章</a>）</td></tr>
+  <tr><td>③</td><td>小窓</td><td class="wrapok">ほかのアプリより手前に出る小さな窓で出します。EXE 版の配信モードに当たります（<a href="#pip">9 章</a>）</td></tr>
+  <tr><td>④</td><td>隠（全部隠す）</td><td class="wrapok">キーの文字を全部消して、光るだけにします（<a href="#tools">10 章</a>）</td></tr>
+  <tr><td>⑤</td><td>札（別名称のセット）</td><td class="wrapok">別名称のセットを切り替えます（<a href="#alias">8 章</a>）</td></tr>
+  <tr><td>⑥</td><td>時計（過去のマッピング）</td><td class="wrapok">記録したキー配置を見ます（<a href="#tools">10 章</a>）</td></tr>
+  <tr><td>⑦</td><td>虫めがね（探す）</td><td class="wrapok">割り当てでキーを探します（<a href="#tools">10 章</a>）</td></tr>
+  <tr><td>⑧</td><td>棒（よく押すキー）</td><td class="wrapok">よく押すキーを色で見せます（<a href="#tools">10 章</a>）</td></tr>
+  <tr><td>⑨</td><td>紙（早見表）</td><td class="wrapok">早見表を書き出します（<a href="#tools">10 章</a>）</td></tr>
+  <tr><td>⑩</td><td>回る矢印（読み直す）</td><td class="wrapok">割り当てをすぐ読み直します（つないでいないときは薄く出て押せません）</td></tr>
+  <tr><td>⑪</td><td>歯車（設定）</td><td class="wrapok">設定の窓を開きます（<a href="#settings">11 章</a>）</td></tr>
+  <tr><td>⑫</td><td>⋮（メニュー）</td><td class="wrapok">右クリックと同じメニューを出します</td></tr>
+</table></div>
+<p class="note">※Vial 版がロック中のときだけ、切断するボタンの左に水色の開いた鍵のボタン（Vial のアンロック）が出ます（<a href="#vial">13 章</a>）。<br>
+※小窓のボタンは、小窓を使えるブラウザのときだけ出ます。<br>
+※デモ表示の間は、切断するボタンは薄く出て押せません。</p>
+
+<h3>■ 右クリックのメニュー</h3>
+<p>ページの上で右クリックすると、ヘッダーと同じものが、同じ順で、文字で出ます。<br>
+タッチのときは長押し、または右上の「⋮」で同じメニューが出ます。</p>
+<figure class="s"><img src="img/gbc24_viewer_manual/05_menu.png" width="870" height="1349" alt="右クリックのメニュー"><figcaption>右クリックのメニュー</figcaption></figure>
+<p>メニューのいちばん上には「切断する」（切断中は「再接続する」）、下のほうには「GBC24 を選ぶ…」「デモ表示」「設定…」がいつも出ます。</p>
+<p class="note">※ボタンの並びは、設定の「ボタンの並び」で変えられます。ヘッダーの左からの順と、メニューの上からの順は同じです。同じ所で、ヘッダーに出す物・メニューに出す物を、1 つずつ選べます（初めは全部出ます）。</p>
+
+<!-- ============================================================ 6 -->
+<h2 id="remap"><span class="no">6.</span>Remap でキー配置を変えるとき（大事）</h2>
+
+<p>GBC24 Viewer と Remap は、どちらも GBC24 と通信します。<br>
+同時に通信すると、Remap の書き込みがうまくいかないことがあります。<br>
+<strong>Remap を使う前に、必ず「切断する」（ヘッダーの左端の差し込みの絵）を押してください。</strong></p>
+
+<h3>① 「切断する」を押す</h3>
+<p>ヘッダーの左端の、差し込みの絵のボタンを押します（右クリックのメニューの「切断する」でも同じです）。<br>
+差し込みの絵に赤い斜めの線が付き（図の①）、画面に「切断中」と出ます。キー配置は薄く残ります。</p>
+<figure class="m"><img src="img/gbc24_viewer_manual/03c_off.png" width="1350" height="840" alt="切断中の画面"><figcaption>切断中（①が「再接続する」）</figcaption></figure>
+
+<h3>② Remap でキー配置を変える</h3>
+<p>Remap（<a href="https://remap-keys.app/">https://remap-keys.app/</a>）を開いて、いつもどおりキー配置を変え、書き込みます。<br>
+Remap の使い方は、<a href="https://github.com/kushima8/GBC24/blob/main/Documents/GBC24_接続・設定マニュアル.md">接続・設定マニュアル</a>をご覧ください。</p>
+
+<h3>③ Remap のタブを閉じる</h3>
+<p>変え終わったら、ブラウザの Remap のタブを閉じます。</p>
+
+<h3>④ 「再接続する」を押す</h3>
+<p>赤い斜めの線が付いた差し込みの絵（「再接続する」）を押します。<br>
+新しいキー配置を読み込んで、画面に出します。</p>
+
+<p class="note">※切断したままページを閉じても、次に開いたときは、いつもどおり自動でつながります。<br>
+※小窓を出しているときは、小窓にも「切断中」と出ます。<br>
+※つないでいる間は、5 秒ごとに割り当てを読み直しています。すぐ読み直したいときは、ヘッダーの回る矢印のボタン（割り当てを読み直す）を押します。</p>
+
+<!-- ============================================================ 7 -->
+<h2 id="arr"><span class="no">7.</span>並びと大きさを変える</h2>
+
+<h3>■ 並びを変える</h3>
+<p>ヘッダーの「実・縦・横」で、キーの並べ方を選べます。</p>
+<figure><img src="img/gbc24_viewer_manual/04_arr.png" width="1493" height="618" alt="実際の配置・縦・横"><figcaption>実際の配置・縦・横</figcaption></figure>
+<ul>
+  <li><strong>実際の配置</strong>：GBC24 の本当の形のとおりに並べます。</li>
+  <li><strong>縦</strong>（初めの設定）：細長くまとめます。画面の端に置くときに。</li>
+  <li><strong>横</strong>：横長にまとめます。画面の上や下に置くときに。</li>
+</ul>
+<p>並びは、ページと小窓で共通です。</p>
+
+<h3>■ 大きさを変える</h3>
+<p>本体の絵は、ブラウザの窓の大きさに合わせて、入るいちばん大きい大きさで出ます。<br>
+大きさを変えたいときは、<strong>ブラウザの窓の大きさを変えてください</strong>（EXE 版の拡大率のボタンはありません）。<br>
+小窓は、窓の端をドラッグすると大きさが変わります。</p>
+
+<!-- ============================================================ 8 -->
+<h2 id="alias"><span class="no">8.</span>キーに好きな名前を付ける（別名称）</h2>
+
+<p>「Ctrl+Z」のままだと分かりにくいキーに、「戻る」のような名前を付けられます。</p>
+
+<h3>① 画面のキーをクリックする</h3>
+<p>名前を付けたいキーを、画面の上でクリック（タップ）します。<br>
+キーの説明（吹き出し）が出ます。キーのほか、ジョイスティックの矢印・押込、ダイヤルの札（左回転・右回転・押込）でも出ます。</p>
+<figure class="m"><img src="img/gbc24_viewer_manual/06_bubble.png" width="960" height="666" alt="キーをクリックすると出る吹き出し"><figcaption>キーをクリックすると出る吹き出し</figcaption></figure>
+
+<div class="tbl"><table>
+  <tr><th>出るもの</th><th>中身</th></tr>
+  <tr><td>題名</td><td class="wrapok">位置（例：「1 段目・左から 1 番目」「親指 Del」「スティック ↑」「ダイヤル 右回転」）</td></tr>
+  <tr><td>割り当て</td><td class="wrapok">今見ているレイヤーの割り当て。透過のときは、どのレイヤーの割り当てが効くかも出ます</td></tr>
+  <tr><td>キーコード</td><td class="wrapok">「0x011D・LCTL(KC_Z)」のように、番号と QMK の名前</td></tr>
+  <tr><td>押したとき／長押し</td><td class="wrapok">長押しで変わるキーのときだけ</td></tr>
+  <tr><td>タップダンス・マクロ</td><td class="wrapok">中身（動作の一覧）。マクロはファームから読めたときだけ</td></tr>
+  <tr><td>他のレイヤー</td><td class="wrapok">押すと開きます。レイヤー 0〜3 の割り当て</td></tr>
+</table></div>
+
+<h3>② 「別名称」の欄に名前を入れる</h3>
+<p>図の①の欄に、好きな名前を入れます。<br>
+8 文字まで、2 行まで入れられます（2 行目は <kbd>Shift+Enter</kbd>）。</p>
+
+<h3>③ Enter で確定する</h3>
+<p><kbd>Enter</kbd> を押すか、吹き出しの外をクリックすると、確定して閉じます。<kbd>Esc</kbd> は取り消しです。<br>
+キーに、付けた名前が大きく出ます。元の名前は下に小さく出て、キーの上の縁に「別名」の札が付きます。</p>
+<ul>
+  <li>別名称は割り当てごとに付きます。同じ割り当てなら、どのキー・どのレイヤーでも同じ名前で出ます。</li>
+  <li>絵文字は使えません。↑ ★ ＋ などの記号は使えます。</li>
+  <li>欄を空にして確定すると、その別名称は消えます。</li>
+  <li>未設定のキーと透過のキーには、別名称を付けられません。</li>
+</ul>
+
+<h3>■ 名前の組を使い分ける（セット）</h3>
+<p>名前の組を「セット」としていくつも作れます（例：「クリスタ用」「ゲーム用」）。<br>
+ヘッダーの札の絵のボタン（別名称のセット）から、使うセットを切り替えます。<br>
+セットを作る・名前を変える・複製する・消すのは、設定の「レイヤーとキーの名前」でできます。同じ所で、別名称の一覧を見て、まとめて直すこともできます。</p>
+<p class="note">※初めは「別名称なし」という空のセットが 1 つあります。セットの名前は 16 文字までで、同じ名前は使えません。</p>
+
+<h3>■ このキーだけ隠す</h3>
+<p>吹き出しの「このキーを隠す」（図の②）にチェックを入れると、そのキーの文字を隠します。隠すのはレイヤーごとです。<br>
+配信で見せたくないキーに使います。</p>
+<ul>
+  <li>ページでは、隠したキーの割り当てを薄く出して、隅に「隠」の印を付けます（設定の「通常の表示」で、薄く出さないようにもできます）。</li>
+  <li>小窓では、文字を消します（押すと光るのはそのまま）。</li>
+  <li>まとめて戻すときは、設定 →「通常の表示」→「キーごとに隠したものをすべて戻す」を押します。</li>
+</ul>
+
+<h3>■ EXE 版で付けた別名称を使う</h3>
+<p>EXE 版で付けた別名称を、付け直さずに持ってこられます。</p>
+<ol class="steps">
+  <li>EXE 版で、設定 →「この EXE について」→「設定を書き出す…」でファイル（.gbc24viewer）を作ります。</li>
+  <li>ブラウザ版で、設定 →「このページについて」→「設定を読み込む…」を押して、そのファイルを選びます。</li>
+</ol>
+<p>くわしくは、<a href="#settings">11 章</a>の「設定の書き出し・読み込み」をご覧ください。</p>
+
+<!-- ============================================================ 9 -->
+<h2 id="pip"><span class="no">9.</span>小窓で使う（配信・お絵かき）</h2>
+
+<p>小窓は、ほかのアプリより手前に出る小さな窓です。EXE 版の配信モードに当たります。<br>
+クリスタ（CLIP STUDIO PAINT）などを使いながらキー配置を確かめたり、OBS で配信画面に載せたりするときに使います。</p>
+
+<h3>① 小窓を出す</h3>
+<p>ヘッダーの小窓の絵のボタンを押します（右クリックの「小窓で表示（配信モード）」でも同じです）。<br>
+ブラウザをほかの窓の後ろに回しても、小窓は手前に残ります。小窓を出している間は、裏でも GBC24 の読み取りを続けます。</p>
+<figure class="m"><img src="img/gbc24_viewer_manual/07_pip.png" width="960" height="384" alt="小窓"><figcaption>小窓（並びは「横」。上の帯は小窓のヘッダー）</figcaption></figure>
+
+<h3>② 置き場所と大きさを決める</h3>
+<ul>
+  <li>小窓の上の枠（ブラウザが出すタイトルの帯）をドラッグすると、窓を動かせます。</li>
+  <li>窓の端をドラッグすると、大きさが変わります。大きさは覚えておき、次に出すときも同じ幅で出します。</li>
+  <li>小窓の上には、小窓のヘッダー（並びの「実・縦・横」と「隠」）が出ます。3 秒触らないと消えます（ヘッダーの場所は空けたままです）。</li>
+  <li>小窓のタブを押すと、ほかのレイヤーのキー配置を見られます。</li>
+  <li>小窓では、キーをクリックしても吹き出しは出ません。別名称を付けるのは、ページの画面でします。</li>
+</ul>
+
+<div class="box">
+  <p><strong>小窓でできないこと（ブラウザの決まり）</strong></p>
+  <ul>
+    <li>小窓は透明にできません。下のアプリへクリックを通すこともできません。キャンバスに重ねずに、画面の空いている所に置いてください。</li>
+    <li>GBC24 Viewer のタブを閉じると、小窓も閉じます。タブは開いたままにしてください（後ろに回すのは大丈夫です）。</li>
+  </ul>
+</div>
+
+<h3>③ 小窓の見た目を変える</h3>
+<p>設定の「小窓の表示」で変えます。いちばん上に見本があり、変えるとすぐ見本と小窓に反映されます。</p>
+<div class="tbl"><table>
+  <tr><th>項目</th><th>初めの設定</th><th>中身</th></tr>
+  <tr><td>並び</td><td>縦</td><td class="wrapok">実際の配置・縦・横（ページと共通）</td></tr>
+  <tr><td>グリーンバックにする</td><td>オフ</td><td class="wrapok">背景を緑にします。OBS で緑を抜くときに使います。緑の色は「色」で変えられます</td></tr>
+  <tr><td>情報欄を出す</td><td>オフ</td><td class="wrapok">スティックのモードなどを出します。出す項目も選べます</td></tr>
+  <tr><td>タップダンスの行</td><td>オン</td><td class="wrapok">Vial 版のときだけ出ます</td></tr>
+  <tr><td>入力の履歴を出す</td><td>オフ</td><td class="wrapok">本体の右に、直近の操作を縦 1 列で積みます。出す数（3〜15 件）と、消えるまでの時間（1〜30 秒）を選べます</td></tr>
+</table></div>
+
+<h3>■ 入力の履歴</h3>
+<p>押したキーが、新しいものを上にして順に積まれます。</p>
+<figure class="m"><img src="img/gbc24_viewer_manual/08_pip_green.png" width="1140" height="399" alt="グリーンバックと入力の履歴"><figcaption>グリーンバックにして、入力の履歴を出したところ（右の列が履歴）</figcaption></figure>
+<ul>
+  <li>同じ入力が続くと「×4」のようにまとめます。</li>
+  <li>全部隠す中と、隠したキーは、割り当ての代わりにキーの位置を出します。</li>
+  <li>履歴を出すと、小窓は履歴の列の分だけ横に広がります。</li>
+</ul>
+
+<h3>■ OBS に取り込む方法</h3>
+<p><strong>グリーンバック＋ウィンドウキャプチャ</strong>で取り込みます。</p>
+<ol class="steps">
+  <li>設定 →「小窓の表示」→「グリーンバックにする」をオンにします。</li>
+  <li>小窓を出します。</li>
+  <li>OBS で「ソース」の「＋」→「ウィンドウキャプチャ」を選びます。</li>
+  <li>ウィンドウの一覧から、小窓（「GBC24 Viewer」）を選びます。</li>
+  <li>追加したソースを右クリック →「フィルタ」→「＋」→「クロマキー」を選びます。</li>
+  <li>緑が消えて、キーだけが残れば完成です。</li>
+</ol>
+<p class="note">※グリーンバックのときは、小窓のヘッダーが消えた所も緑になります。<br>
+※背景を透明のまま重ねたいとき、OBS ブラウザソースで取り込みたいときは、EXE 版をお使いください。</p>
+
+<h3>■ 小窓を閉じる</h3>
+<p>小窓の右上の「×」を押すか、ページのヘッダーの小窓のボタンをもう一度押します。</p>
+
+<!-- ============================================================ 10 -->
+<h2 id="tools"><span class="no">10.</span>便利な機能</h2>
+
+<h3>■ 全部隠す</h3>
+<p>ヘッダーの「隠」を押すと、キーの文字とレイヤーの名前を全部消します。<br>
+押したことだけが光ります。キー配置を見せたくない配信のときに。</p>
+<figure class="s"><img src="img/gbc24_viewer_manual/09_hideall.png" width="1020" height="900" alt="全部隠す"><figcaption>全部隠す</figcaption></figure>
+<p>もう一度押すと元に戻ります。全部隠すは、ページと小窓で共通です（小窓のヘッダーの「隠」でも切り替えられます）。<br>
+全部隠す中は、ヘッダーの題名の後ろに「隠」が付きます。</p>
+
+<h3>■ キーを探す（割り当てで探す）</h3>
+<p><kbd>Ctrl+F</kbd>（macOS は <kbd>⌘F</kbd>。またはヘッダーの虫めがねのボタン）で、上に探す欄が出ます（図の①）。<br>
+キーの名前か別名称を入れると、当てはまるキーを水色の枠で囲みます。<br>
+タブの右上の数字は、そのレイヤーで見つかった数です。</p>
+<figure class="s"><img src="img/gbc24_viewer_manual/10_find.png" width="1080" height="1020" alt="割り当てで探す"><figcaption>割り当てで探す</figcaption></figure>
+<p><kbd>Enter</kbd> で次へ、<kbd>Esc</kbd> で閉じます。</p>
+
+<h3>■ よく押すキー</h3>
+<p>ヘッダーの棒の絵のボタン（よく押すキー）で、よく押すキーほど濃いオレンジ色になります。<br>
+キーの右上の数字は、押した回数です。<br>
+本体の上に出る帯に、合計と、よく押す順に上から 5 つが出ます（図の②）。期間は「今日」「7 日」「全部」から選べます（図の①）。</p>
+<figure class="s"><img src="img/gbc24_viewer_manual/11_stats.png" width="1170" height="1140" alt="よく押すキー"><figcaption>よく押すキー（回数は見本です）</figcaption></figure>
+<p class="note">※数えるのは「どの位置のキーを何回押したか」だけです。打った文章は残りません。デモ表示は数えません。<br>
+※数えるのは、このページを開いて GBC24 とつないでいる間だけです。<br>
+※集計のオン・オフと、集計を消すのは、設定の「よく押すキー」でできます。</p>
+
+<h3>■ 過去のマッピング</h3>
+<p>GBC24 をつないで割り当てを読んだときに、前の記録と違っていたら、そのキー配置を自動で記録します（自動の記録は新しい 50 件まで）。<br>
+ヘッダーの時計の絵のボタン（過去のマッピング）から記録を選ぶと、その時のキー配置を表示します。今と違うキーは水色の点線で囲み、本体の上に出る帯に、違うキーの一覧を出します。帯の「今に戻る」で、今のキー配置に戻ります。</p>
+<ul>
+  <li>同じメニューの「今の割り当てを保存…」で、好きなときに名前とメモを付けて記録できます。</li>
+  <li>「記録の一覧…」（設定の「過去のマッピング」）で、記録の表示・名前とメモの変更・削除ができます。</li>
+  <li>記録は見るだけです。キー配置を元に戻すときは、Remap で変えてください。</li>
+</ul>
+
+<h3>■ 早見表</h3>
+<p>4 つのレイヤーのキー配置を A4 の 1 枚にまとめて、PNG か PDF で保存します。<br>
+ヘッダーの紙の絵のボタン（早見表）で作れます。印刷して手元に置くと便利です。</p>
+<ul>
+  <li>入れるレイヤー・並び・下地（今の色／白（印刷向け））を選べます。</li>
+  <li>PNG は、そのままファイルで保存します（A4・300dpi）。</li>
+  <li>PDF は、印刷の画面が開きます。送信先（プリンター）で「PDF に保存」を選んでください。</li>
+</ul>
+
+<!-- ============================================================ 11 -->
+<h2 id="settings"><span class="no">11.</span>設定</h2>
+
+<p>ヘッダーの右の歯車のボタンを押すと、設定の窓が開きます。<br>
+左の列で、見たい項目を選びます。変えるとすぐ反映され、自動で保存されます。</p>
+<figure class="m"><img src="img/gbc24_viewer_manual/set0.png" width="1290" height="1056" alt="設定の窓"><figcaption>設定の窓（通常の表示）</figcaption></figure>
+
+<div class="tbl"><table>
+  <tr><th>左の列</th><th>ここで変えられること</th></tr>
+  <tr><td>通常の表示</td><td class="wrapok">並び・全部隠す・情報欄に出す項目・タップダンスの行・隠したキーの見せ方</td></tr>
+  <tr><td>小窓の表示</td><td class="wrapok">グリーンバック・情報欄・入力の履歴など（<a href="#pip">9 章</a>）</td></tr>
+  <tr><td>色</td><td class="wrapok">背景・キー・文字・光ったときなどの色（ページと小窓の本体の色です。ヘッダー・メニュー・吹き出しは変わりません）</td></tr>
+  <tr><td>レイヤーとキーの名前</td><td class="wrapok">記号キーの刻印（自動・JIS・US）・レイヤーの名前・別名称のセット</td></tr>
+  <tr><td>ボタンの並び</td><td class="wrapok">ヘッダーとメニューのボタンの並び・出す物</td></tr>
+  <tr><td>光・ダイヤル・接続</td><td class="wrapok">光が消えるまでの時間・ダイヤルの表示・読み取りの頻度・GBC24 の選び直し・画面を消さない</td></tr>
+  <tr><td>過去のマッピング</td><td class="wrapok">今の割り当てを保存・記録の一覧（表示・名前・メモ・削除）</td></tr>
+  <tr><td>早見表</td><td class="wrapok">早見表の書き出し</td></tr>
+  <tr><td>よく押すキー</td><td class="wrapok">集計のオン・オフ、集計を消す</td></tr>
+  <tr><td>このページについて</td><td class="wrapok">版・つないでいるファームウェア・設定の書き出しと読み込み・説明書・診断情報・ライセンス</td></tr>
+</table></div>
+
+<details>
+<summary>各タブの画面を見る</summary>
+
+<h4>小窓の表示</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set1.png" width="1290" height="1056" loading="lazy" alt="小窓の表示"></figure>
+
+<h4>色</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set2.png" width="1290" height="1056" loading="lazy" alt="色"></figure>
+<p>「初期設定に戻す」で、色をすべて初めの色に戻せます。</p>
+
+<h4>レイヤーとキーの名前</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set3.png" width="1290" height="1056" loading="lazy" alt="レイヤーとキーの名前"></figure>
+<ul>
+  <li><strong>レイヤーの名前</strong>：レイヤー 0〜3 に 8 文字までの名前を付けられます。空にすると「レイヤー0」のように出ます。</li>
+  <li><strong>別名称のキーに元の割り当ても小さく出す</strong>：オフにすると、別名称だけを出します。</li>
+</ul>
+
+<h4>ボタンの並び</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set4.png" width="1290" height="1056" loading="lazy" alt="ボタンの並び"></figure>
+<ul>
+  <li><strong>並び</strong>：左のつまみを持って上下に動かすと、並びが変わります（つまみを選んで ↑↓ キーでも動きます）。</li>
+  <li><strong>出す物</strong>：右のチェック（ヘッダー・メニュー）を外すと、その物をヘッダー／メニューに出しません。</li>
+  <li>両方外した物は、チェックを戻すまで使えません（割り当てで探すは <kbd>Ctrl+F</kbd> で使えます）。</li>
+  <li>「全部隠す」のヘッダーのチェックは、小窓のヘッダーにも効きます。</li>
+  <li>切断する・並び（実・縦・横）・小窓・設定・メニュー（⋮）は、いつも出ます（外せません）。</li>
+  <li>「初めの並びに戻す（全部出す）」で、並びもチェックも初めに戻ります。</li>
+</ul>
+
+<h4>光・ダイヤル・接続</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set5.png" width="1290" height="1056" loading="lazy" alt="光・ダイヤル・接続"></figure>
+<ul>
+  <li><strong>光が消えるまで</strong>：キーの光・ダイヤルの色が消えるまでの時間です（0.05〜3.00 秒。初めは 0.10 秒）。</li>
+  <li><strong>ダイヤル</strong>：針を出す／続けて回した回数（×4 など）を出す／回す向きを反対に見せる（左右が逆に光るとき）。</li>
+  <li><strong>読み取りの頻度</strong>：高・中・低。重いときは「中」か「低」にしてください。入力がない間は、自動で読み取りを減らします。</li>
+  <li><strong>表示する GBC24</strong>：GBC24 を 2 台以上つないでいるときだけ出ます。つないだ順に 1 台目・2 台目と数えます。</li>
+  <li><strong>表示している間は画面を消さない</strong>（初めはオフ）：ページを出している間、画面が暗くなりません。</li>
+</ul>
+
+<h4>過去のマッピング</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set6.png" width="1290" height="1056" loading="lazy" alt="過去のマッピング"></figure>
+
+<h4>早見表</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set7.png" width="1290" height="1056" loading="lazy" alt="早見表"></figure>
+
+<h4>よく押すキー</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set8.png" width="1290" height="1056" loading="lazy" alt="よく押すキー"></figure>
+
+<h4>このページについて</h4>
+<figure class="m"><img src="img/gbc24_viewer_manual/set9.png" width="1290" height="1056" loading="lazy" alt="このページについて"></figure>
+
+</details>
+
+<h3>■ 設定の書き出し・読み込み</h3>
+<p>設定 →「このページについて」でできます。EXE 版と同じ形のファイル（.gbc24viewer）です。<br>
+EXE 版・別の PC・別のブラウザとのあいだで、別名称・隠したキー・レイヤーの名前・表示の設定・色を持ち運べます。</p>
+<ul>
+  <li><strong>設定を書き出す…</strong>：ファイルを 1 つ保存します。「過去のマッピングと集計も入れる」にチェックを入れると、それらも入ります。</li>
+  <li><strong>設定を読み込む…</strong>：今の設定を、ファイルの中身で<strong>置き換えます</strong>（足し合わせはしません）。</li>
+  <li><strong>読み込む前に戻す</strong>：読み込むと、読み込む前の設定を 1 つ残します。間違えて読み込んだときは、これで戻せます。</li>
+</ul>
+<p class="note">※Android 版は、読み込みだけできます。<br>
+※ブラウザ版で書き出したファイルを EXE 版で読み込むと、窓の位置など、ブラウザ版にない設定は初めの値に戻ります。</p>
+
+<h3>■ ショートカットキー</h3>
+<div class="tbl"><table>
+  <tr><th>キー</th><th>動き</th></tr>
+  <tr><td><kbd>Ctrl+F</kbd>（macOS は <kbd>⌘F</kbd>）</td><td class="wrapok">割り当てで探す</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td class="wrapok">メニュー・吹き出し・上の帯（探す・よく押すキー・過去のマッピング）を閉じる</td></tr>
+</table></div>
+<p class="note">※ブラウザ版には、ほかのアプリを使っている間も効くホットキーはありません。</p>
+
+<!-- ============================================================ 12 -->
+<h2 id="trouble"><span class="no">12.</span>困ったとき</h2>
+
+<h3>■ 「GBC24 とつながっていません」のまま変わらない</h3>
+<p>設定 →「このページについて」→「つなぎ方を確かめる」で、同じ内容を確かめられます。上から順に確かめてください。</p>
+<ol class="steps">
+  <li><strong>ブラウザ</strong>：PC の Chrome か Edge で開いていますか。Firefox・Safari・スマホのブラウザでは、つなげません。</li>
+  <li><strong>ケーブル</strong>：データ転送ができるケーブルですか。充電専用のケーブルでは動きません。</li>
+  <li><strong>選ぶ窓</strong>：「GBC24 を選ぶ」で出る窓に GBC24 があれば、選んで「接続」を押します。出てこないときは、ファームウェアが入力表示に対応していないかもしれません（<a href="#prepare">1 章</a>）。</li>
+  <li><strong>ほかのアプリ</strong>：EXE 版の GBC24 Viewer・Remap・Vial を同時に開いていて、うまくいかないときは、閉じてみてください。</li>
+</ol>
+
+<h3>■ そのほか</h3>
+<div class="tbl"><table>
+  <tr><th>困りごと</th><th>こうしてください</th></tr>
+  <tr><td class="wrapok">「このブラウザでは GBC24 とつなげません」と出る</td><td class="wrapok">PC の Chrome か Edge で開いてください</td></tr>
+  <tr><td class="wrapok">「このファームは入力表示に対応していません」と出る</td><td class="wrapok">ファームウェアを最新版にしてください（<a href="#prepare">1 章</a>）</td></tr>
+  <tr><td class="wrapok">「ファームがこのページより新しい版です」と出る</td><td class="wrapok">ページを読み込み直してください（<kbd>F5</kbd>）</td></tr>
+  <tr><td class="wrapok">「Vial がロック中」と出る</td><td class="wrapok">ヘッダーの左端の水色の鍵のボタンから外します（<a href="#vial">13 章</a>）</td></tr>
+  <tr><td class="wrapok">「切断中」と出る</td><td class="wrapok">ヘッダーの左端の差し込みの絵（再接続する）を押してください</td></tr>
+  <tr><td class="wrapok">キーを押しても光らない・止まったまま</td><td class="wrapok">差し込みの絵のボタンを 2 回押してください（切断 → 再接続）。直らないときは、ページを読み込み直すか、GBC24 をつなぎ直します</td></tr>
+  <tr><td class="wrapok">Remap で書き込めない</td><td class="wrapok">GBC24 Viewer の「切断する」（ヘッダーの左端の差し込みの絵）を押してから書き込んでください（<a href="#remap">6 章</a>）</td></tr>
+  <tr><td class="wrapok">キー配置を変えたのに、画面が前のまま</td><td class="wrapok">ヘッダーの回る矢印のボタン（割り当てを読み直す）を押してください</td></tr>
+  <tr><td class="wrapok">「次の 1 回」の Ctrl などを押しても、次のキーで光らない</td><td class="wrapok">GBC24 からその情報が来ないためです（仕様。EXE 版と同じ）</td></tr>
+  <tr><td class="wrapok">小窓のボタンが出ない・「このブラウザでは小窓を使えません」と出る</td><td class="wrapok">Chrome・Edge を 116 以降に更新してください</td></tr>
+  <tr><td class="wrapok">小窓が消えた</td><td class="wrapok">GBC24 Viewer のタブを閉じると、小窓も閉じます。ページを開き直して、小窓のボタンを押してください</td></tr>
+  <tr><td class="wrapok">ダイヤルの左右が逆に光る</td><td class="wrapok">設定 →「光・ダイヤル・接続」→「回す向きを反対に見せる」をオンにしてください</td></tr>
+  <tr><td class="wrapok">別の GBC24 が表示される（2 台以上つないでいるとき）</td><td class="wrapok">設定 →「光・ダイヤル・接続」→「表示する GBC24」で選んでください</td></tr>
+  <tr><td class="wrapok">重い</td><td class="wrapok">設定 →「光・ダイヤル・接続」→「読み取りの頻度」を「中」か「低」にしてください</td></tr>
+  <tr><td class="wrapok">設定や別名称が消えた</td><td class="wrapok">設定はブラウザの中に保存しています。ブラウザの閲覧データ（サイトのデータ）を消すと、設定も消えます。大事な設定は、書き出して控えを取っておいてください（<a href="#settings">11 章</a>）</td></tr>
+</table></div>
+
+<h3>■ 作者に問い合わせるとき</h3>
+<ol class="steps">
+  <li>設定 →「このページについて」→「診断情報をコピー」を押します。</li>
+  <li>コピーした内容を添えて、<a href="https://github.com/kushima8/GBC24/blob/main/Documents/buildguide_pre-soldered.md#お問い合わせについて">ビルドガイドの「お問い合わせについて」</a>の方法でご連絡ください。</li>
+</ol>
+<p class="note">※診断情報に入るのは、ブラウザの種類・接続の状態・ファームウェアの種類・最近のエラーなどです。別名称やキーの割り当ては入りません。</p>
+
+<!-- ============================================================ 13 -->
+<h2 id="vial"><span class="no">13.</span>Vial 版を使っている方へ（おまけ）</h2>
+
+<p>Vial 版のファームウェアでも使えます。違うところは次の 2 つです。</p>
+
+<h3>■ タップダンスの行</h3>
+<p>Vial 版でタップダンスを使っているときだけ、情報欄の下に「タップダンス」の行が出ます。<br>
+タップダンスのキーを押すと、今どの動き（1 回・長押し・2 回・1 回＋長押し）になったかが光ります。</p>
+<p>いらないときは、設定 →「通常の表示」（または「小窓の表示」）→「タップダンスの行」で消せます。</p>
+
+<h3>■ Vial のロックを外す（アンロック）</h3>
+<p>Vial 版がロックされていると、押したキーを読めません。「Vial がロック中」と出たら、次の手順で外します。</p>
+<ol class="steps">
+  <li>ヘッダーの左端に出る、水色の開いた鍵のボタン（Vial のアンロック）を押します（右クリックの「Vial のアンロック…」でも同じです）。</li>
+  <li>水色の枠で光るキーを、情報欄の場所に出る棒がいっぱいになるまで押し続けます。</li>
+</ol>
+<p class="note">※途中で離すと、棒は初めに戻ります。終わると割り当てを読み直して、ふだんの表示に戻ります。<br>
+※Vial（アプリ）で割り当てを変えるときも、Remap と同じように「切断する」を押してから使ってください。</p>
+
+<!-- ============================================================ 14 -->
+<h2 id="diff"><span class="no">14.</span>EXE 版との違い</h2>
+
+<p>ブラウザ版は、EXE 版の中心の機能（入力の表示・割り当ての表示・切断と再接続・別名称・隠す・探す・よく押すキー・過去のマッピング・早見表・配信モードに当たる小窓）を入れています。<br>
+次のものは、ブラウザでは作れないので入っていません。</p>
+<div class="tbl"><table>
+  <tr><th>EXE 版にあるもの</th><th>ブラウザ版では</th></tr>
+  <tr><td class="wrapok">背景の透過・不透明度・クリックを通す</td><td class="wrapok">ありません。小窓は透明にできないので、重ねずに置きます</td></tr>
+  <tr><td class="wrapok">OBS ブラウザソース</td><td class="wrapok">ありません。グリーンバック＋ウィンドウキャプチャで取り込みます</td></tr>
+  <tr><td class="wrapok">ホットキー（Ctrl+Alt+F9 など）</td><td class="wrapok">ありません（ページの上の Ctrl+F・Esc だけ）</td></tr>
+  <tr><td class="wrapok">タスクトレイ・自動起動</td><td class="wrapok">ありません</td></tr>
+  <tr><td class="wrapok">拡大率（−・＋・100%）</td><td class="wrapok">ありません。ブラウザの窓の大きさに合わせます</td></tr>
+  <tr><td class="wrapok">配信モードのロック・状態アイコン</td><td class="wrapok">ありません。小窓では、いつも吹き出しが出ません</td></tr>
+</table></div>
+<p>ブラウザ版だけにあるものは、デモ表示と、「表示している間は画面を消さない」です。</p>
+<p>別名称や隠したキーの設定は、EXE 版とは別に持ちます。設定の書き出し・読み込みで、行き来できます（<a href="#settings">11 章</a>）。</p>
+
+<!-- ============================================================ 15 -->
+<h2 id="data"><span class="no">15.</span>設定の保存・ライセンス</h2>
+
+<h3>■ 設定の保存場所</h3>
+<p>設定・別名称・過去のマッピング・よく押すキーの集計は、<strong>このブラウザの中</strong>に保存します。</p>
+<ul>
+  <li>ほかの PC やほかのブラウザ（Chrome と Edge のあいだも）とは分かれます。持ち運ぶときは、設定を書き出して読み込みます。</li>
+  <li>ブラウザの閲覧データ（サイトのデータ）を消すと、設定も消えます。</li>
+  <li>押したキーの情報を、外に送ることはありません。</li>
+</ul>
+
+<h3>■ 新しい版にする</h3>
+<p>ページを開くと、新しい版になっています。変わらないときは、ページを読み込み直してください（<kbd>F5</kbd>）。<br>
+設定はそのまま使えます。今の版は、設定の「このページについて」で見られます。</p>
+
+<h3>■ 使うのをやめる</h3>
+<p>インストールしていないので、削除するものはありません。<br>
+保存した設定も消したいときは、ブラウザの設定から、このサイト（kushima8.github.io）のデータを削除してください。</p>
+
+<h3>■ ライセンス</h3>
+<ul>
+  <li>GBC24 Viewer（ブラウザ版）：CC BY-NC-SA 4.0（GBC24 のリポジトリと同じ）。EXE 版（Viewer/Source）をブラウザ用に移植したものです（<a href="gbc24_viewer/LICENSE.txt">LICENSE.txt</a>）</li>
+  <li>Noto Sans JP（ページに入れているフォント。使う字だけに絞ったもの）：SIL Open Font License 1.1（<a href="gbc24_viewer/fonts/OFL.txt">OFL.txt</a>・<a href="gbc24_viewer/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a>）</li>
+</ul>
+
+<p class="totop"><a href="#top">↑ ページの先頭へ</a></p>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>GBC24 Viewer ブラウザ版 説明書（版 1.0.0-web）</p>
+    <p>© 電脳甲板工廠 / kushima8</p>
+  </div>
+</footer>
+
+</body>
+</html>

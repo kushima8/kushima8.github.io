@@ -1,5 +1,5 @@
 // ページの画面 (PC 版 EXE の UI に合わせる。マウスでもタッチでも同じことができるようにする)
-//  - ヘッダー: 左に 並び・小窓 (EXE の配信モードに当たる)、続けて 全部隠す・別名称のセット・割り当てを読み直す、右端に 設定・⋮
+//  - ヘッダー: 左に 切断／再接続・並び・小窓 (EXE の配信モードに当たる)、続けて 全部隠す・別名称のセット・割り当てを読み直す、右端に 設定・⋮
 //  - 右クリック (タッチは長押し) と ⋮ で同じメニュー
 //  - キーをクリック (タップ) すると吹き出し。別名称の入力と「このキーを隠す」もここ
 //  - 設定はタブ (EXE の設定画面のタブのうち、ブラウザでできるもの)
@@ -26,12 +26,15 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 const hex4 = (kc) => '0x' + kc.toString(16).toUpperCase().padStart(4, '0');
 const ARR_NAMES = ['横', '縦', '実際の配置'];
+const MANUAL_URL = '../gbc24_viewer_manual.html'; // 説明書（ブラウザ版）。このページの 1 つ上の階層に置く
 
 // ============================================================ アイコン
 // EXE・Android 版と同じ絵 (24 マスの座標)。読み直す・設定・アンロックは Android 版の形、ほかはこのページが元
 
 const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const ICON = {
+  plug: svg('<rect x="8.16" y="10.56" width="7.68" height="5.04" rx="1.2" fill="currentColor" stroke="none"/><path d="M10.08 10.56V6M13.92 10.56V6M12 15.6v3.6" stroke-width="1.2"/>'),
+  plugOff: svg('<rect x="8.16" y="10.56" width="7.68" height="5.04" rx="1.2" fill="currentColor" stroke="none"/><path d="M10.08 10.56V6M13.92 10.56V6M12 15.6v3.6" stroke-width="1.2"/><path d="M5.04 18.96 18.96 5.04" stroke="var(--warn)" stroke-width="1.44"/>'),
   unlock: svg('<rect x="6.96" y="11.4" width="10.08" height="7.2" rx="1.2" fill="currentColor" stroke="none"/><path d="M11.4 7.5a3.24 4.5 0 0 1 6.48 0v2.1" stroke-width="1.56"/>'),
   hide: '<span class="chr">隠</span>',
   alias: svg('<path d="M4.5 12.2V5.5a1 1 0 0 1 1-1h6.7l7.3 7.3a1 1 0 0 1 0 1.4l-5.9 5.9a1 1 0 0 1-1.4 0z" stroke-width="1.6"/><circle cx="8.6" cy="8.6" r="1.4" fill="currentColor" stroke="none"/>'),
@@ -167,6 +170,8 @@ function iconBtn(key, name, f, extra = '') {
 function buildHeader() {
   const tools = $('#tools');
   H.unlock = iconBtn('unlock', 'Vial のアンロック…', () => { hub.reqUnlock = true; toast('水色の枠のキーを押し続けてください'); }, 'unlock');
+  H.conn = iconBtn('plug', '切断する', () => toggleConn());
+  if (!hidSupported()) H.conn.hidden = true;
   H.seg = el('div', { class: 'seg', role: 'group', 'aria-label': '並び' });
   H.segBtns = ['実', '縦', '横'].map((t, i) => {
     const name = '並び：' + ARR_NAMES[ARR_OF_SEG[i]];
@@ -188,7 +193,7 @@ function buildHeader() {
   H.reload = iconBtn('refresh', '割り当てを読み直す', () => reloadKeymap());
   // EXE の「全部ヘッダー」の並び: 全部隠す・別名称・過去のマッピング・探す・よく押すキー・早見表・割り当てを読み直す
   H.sep = el('span', { class: 'sep' });
-  tools.append(H.unlock, H.seg, H.pip, H.sep);
+  tools.append(H.unlock, H.conn, H.seg, H.pip, H.sep);
   layoutHeader();
   const right = $('#right');
   H.gear = iconBtn('gear', '設定', () => showSettings());
@@ -217,6 +222,10 @@ function updateHeader() {
   layoutHeader();
   const l = hub.model.link;
   H.unlock.hidden = l !== Link.LOCKED;
+  const cn = hub.manualOff ? '再接続する' : '切断する'; // 切断中は赤い斜めの線 (薄くはしない。EXE・Android 版と同じ)
+  H.conn.innerHTML = ICON[hub.manualOff ? 'plugOff' : 'plug'];
+  H.conn.title = cn; H.conn.dataset.name = cn; H.conn.setAttribute('aria-label', cn);
+  H.conn.classList.toggle('off', hub.demo);
   H.hide.classList.toggle('on', hub.hideAll); // オンは橙、オフは普通 (EXE と同じ)
   H.hide.setAttribute('aria-pressed', String(hub.hideAll));
   H.reload.classList.toggle('off', l !== Link.OK);
@@ -234,16 +243,25 @@ function updateHeader() {
 let shownKey = null;
 function refresh() {
   const l = hub.model.link;
-  const key = [l, hub.hideAll, hub.arr, hub.demo, hub.devicePresent, !!pipWin, hub.currentSetName(), !!board?.find, !!board?.stats, !!board?.rec, hub.menuOrder.join(), hub.menuHideHdr.join()].join('/');
+  const key = [l, hub.manualOff, hub.hideAll, hub.arr, hub.demo, hub.devicePresent, !!pipWin, hub.currentSetName(), !!board?.find, !!board?.stats, !!board?.rec, hub.menuOrder.join(), hub.menuHideHdr.join()].join('/');
   if (key !== shownKey) {
     shownKey = key;
-    const names = { OK: '', DEMO: 'デモ', LOCKED: 'ロック中', UNLOCKING: 'アンロック中', CONNECTING: '読み取り中', NO_WEBHID: '未対応のブラウザ' };
+    const names = { OK: '', DEMO: 'デモ', LOCKED: 'ロック中', UNLOCKING: 'アンロック中', CONNECTING: '読み取り中', OFF: '切断中', NO_WEBHID: '未対応のブラウザ' };
     const s = names[l] !== undefined ? names[l] : '未接続';
     $('#title').textContent = 'GBC24 Viewer' + (s ? '・' + s : '') + (hub.hideAll ? '・隠' : '');
     document.title = 'GBC24 Viewer' + (s ? '（' + s + '）' : '');
     updateHeader();
   }
   sizeBoard();
+}
+
+/** 切断する／再接続する: Remap・Vial で書き込む間、GBC24 との通信を止める (ページを開き直すと、つなぐ側に戻る) */
+function toggleConn() {
+  if (hub.demo) { toast('デモ表示の間は使えません'); return; }
+  hub.manualOff = !hub.manualOff;
+  kick();
+  hub.notifyChanged();
+  toast(hub.manualOff ? '切断しました（Remap で書き込めます）' : '再接続します');
 }
 
 function reloadKeymap() {
@@ -259,6 +277,7 @@ function mainMenuItems() {
   const canDemo = hub.demo || !hub.devicePresent;
   const items = [];
   if (hub.model.link === Link.LOCKED) items.push({ text: 'Vial のアンロック…', act: () => { hub.reqUnlock = true; toast('水色の枠のキーを押し続けてください'); } }, { sep: true });
+  if (hidSupported()) items.push({ text: hub.manualOff ? '再接続する' : '切断する', disabled: hub.demo, act: () => toggleConn() }, { sep: true });
   items.push({ head: '並び' });
   for (const a of [2, 1, 0]) items.push({ text: ARR_NAMES[a], radio: hub.arr === a, act: () => { hub.arr = a; hub.save(); } });
   items.push({ sep: true });
@@ -757,7 +776,7 @@ function tabView(c) {
 function tabMenu(c) {
   c.append(sec('ボタンの並びと出す物'));
   c.append(note('左のつまみを持って上下に動かすと並びが変わります（つまみを選んで ↑↓ キーでも動きます）。上にある物ほど、ヘッダーでは左、メニュー（右クリック・長押し・⋮）では上に出ます。右のチェックを外すと、その物をヘッダー／メニューに出しません。「全部隠す」のヘッダーのチェックは、小窓のヘッダーにも効きます。'));
-  c.append(note('アンロック・並び・小窓はヘッダーの左とメニューの上、設定・メニュー（⋮）はヘッダーの右に、いつも出ます。「GBC24 を選ぶ」「デモ表示」「設定」は、メニューの下にいつも出ます。'));
+  c.append(note('アンロック・切断・並び・小窓はヘッダーの左とメニューの上、設定・メニュー（⋮）はヘッダーの右に、いつも出ます。「GBC24 を選ぶ」「デモ表示」「設定」は、メニューの下にいつも出ます。'));
   const list = el('div', { class: 'mlist', role: 'list' });
   const resetB = btn('初めの並びに戻す（全部出す）', () => { hub.menuReset(); hub.save(); draw(); });
   const draw = () => {
@@ -1142,6 +1161,7 @@ function tabAbout(c) {
   c.append(sec('困ったとき'));
   c.append(el('div', { class: 'brow' }, btn('使い方をもう一度見る', () => showGuide()), btn('つなぎ方を確かめる', () => showConnectHelp()), btn('診断情報をコピー', () => copyDiag())));
   c.append(note('うまく動かないときは「診断情報をコピー」を押して、知らせるときに貼ってください（別名称やキーの割り当ては入りません）。'));
+  c.append(el('a', { class: 'link', href: MANUAL_URL, target: '_blank', rel: 'noopener' }, '説明書（ブラウザ版）を開く'));
   c.append(el('a', { class: 'link', href: 'https://github.com/kushima8/GBC24/blob/main/Viewer/Manual/GBC24Viewer_説明書.md', target: '_blank', rel: 'noopener' }, '説明書（PC 版）を開く'));
   c.append(sec('ライセンス'));
   c.append(el('div', { class: 'v pre' }, 'GBC24 Viewer（PC 版 Viewer/Source をブラウザ用に移植したもの）：CC BY-NC-SA 4.0（GBC24 のリポジトリと同じ）\nNoto Sans JP（使う字だけに絞ったもの）：SIL Open Font License 1.1'));
@@ -1315,7 +1335,8 @@ function showGuide() {
     el('li', {}, '割り当てを探すときは Ctrl+F（または虫めがねのボタン）。小窓では、設定の「小窓の表示」で入力の履歴も出せます。'),
     el('li', {}, 'PC 版の GBC24 Viewer の別名称を使いたいときは、PC 版で書き出した設定を、設定の「このページについて」→「設定を読み込む…」から読み込めます。'));
   const done = () => { if (!hub.guideShown) { hub.guideShown = true; hub.save(); } };
-  dialog('GBC24 Viewer（ブラウザ版）の使い方', [ol], [{ text: '閉じる', main: true, act: done }], done);
+  const man = el('a', { class: 'link', href: MANUAL_URL, target: '_blank', rel: 'noopener' }, '詳しい使い方は、説明書（ブラウザ版）を開く');
+  dialog('GBC24 Viewer（ブラウザ版）の使い方', [ol, man], [{ text: '閉じる', main: true, act: done }], done);
 }
 
 // ============================================================ 画面を消さない

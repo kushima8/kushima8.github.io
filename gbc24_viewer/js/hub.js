@@ -107,6 +107,7 @@ class Hub {
     this.hidden = [0, 0, 0, 0]; // キーごとに隠す (レイヤーごと。段*8+列、40 左回転、41 右回転)
     this.layerNames = ['', '', '', ''];
     this.deviceCount = 0;   // 許可した GBC24 の台数 (通信が見て更新する)
+    this.manualOff = false; // 「切断する」を選んだ (保存しない。開き直すとつなぐ)
     this.reqReopen = false; // 表示する GBC24 を変えたとき: つなぎ直す
     this.errors = [];       // 最近のエラー (診断情報に出す)
     this.load();

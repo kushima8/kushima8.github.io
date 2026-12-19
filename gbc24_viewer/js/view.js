@@ -1173,7 +1173,7 @@ export class ViewerView {
       g.moveTo(L.X(a.dialX) + a.dialR * u, L.Y(a.dialY));
       g.arc(L.X(a.dialX), L.Y(a.dialY), a.dialR * u, 0, Math.PI * 2);
       g.fillStyle = T.css(argb(150, 0x20, 0x21, 0x24)); g.fill();
-      const word = m.link === Link.LOCKED ? 'Vial がロック中' : '一時停止中';
+      const word = m.link === Link.OFF ? '切断中' : (m.link === Link.LOCKED ? 'Vial がロック中' : '一時停止中');
       const fs = 0.26 * u, w = T.em(word, true) * fs + 0.6 * u;
       const r = R4((cw - w) / 2, L.oy + 0.3 * u, (cw + w) / 2, L.oy + 0.85 * u);
       this.fillRound(r, 0.12 * u, argb(235, 0x2A, 0x2D, 0x32));
@@ -1185,6 +1185,7 @@ export class ViewerView {
       case Link.DISCONNECTED: msg = 'GBC24 とつながっていません'; msg2 = 'ここを押すと、GBC24 を選ぶ窓が出ます'; break;
       case Link.NO_WEBHID: msg = 'このブラウザでは GBC24 とつなげません'; msg2 = 'PC の Chrome か Edge で開いてください'; break;
       case Link.CONNECTING: msg = '読み取り中…'; break;
+      case Link.OFF: msg = '切断中'; msg2 = '上の差し込みのボタンを押すと戻ります'; break;
       case Link.LOCKED: msg = 'Vial がロック中'; msg2 = '上の水色の鍵のボタンから外せます'; break;
       case Link.UNSUPPORTED: msg = 'このファームは入力表示に対応していません'; msg2 = 'ファームウェアを最新版にしてください'; break;
       case Link.TOO_NEW: msg = 'ファームがこのページより新しい版です'; msg2 = 'ページを読み込み直してください'; break;

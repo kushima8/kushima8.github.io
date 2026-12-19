@@ -10,6 +10,7 @@ export const Link = {
   UNSUPPORTED: 'UNSUPPORTED',   // 入力表示に対応していないファーム
   TOO_NEW: 'TOO_NEW',           // ファームの取り決めがこのページより新しい
   DEMO: 'DEMO',
+  OFF: 'OFF',                   // 利用者が「切断する」を選んだ (Remap・Vial で書き込む間など)
   NO_WEBHID: 'NO_WEBHID',       // このブラウザでは WebHID が使えない
 };
 

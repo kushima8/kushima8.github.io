@@ -3,6 +3,7 @@
 GBC24 の入力を、ブラウザで表示するビューアーです。PC 版（Viewer/Source）を、WebHID を使うページに移したものです。
 
 - 公開先：https://kushima8.github.io/gbc24_viewer/
+- 説明書：https://kushima8.github.io/gbc24_viewer_manual.html
 - 対応：PC（Windows・Mac・Linux・Chromebook）の Chrome と Edge（WebHID が使えるブラウザ）
 - 小窓（Document Picture-in-Picture）：Chrome・Edge 116 以降。常に手前に出る窓で表示します
 
@@ -18,6 +19,7 @@ GBC24 の入力を、ブラウザで表示するビューアーです。PC 版�
 - 設定の書き出し・読み込み（PC 版と同じ .gbc24viewer。過去のマッピングと集計も入れられる）・読み込む前に戻す
 - 診断情報のコピー（うまく動かないときに知らせる用）
 - デモ表示（GBC24 をつながずに見た目を確かめる）
+- 切断する／再接続する（Remap・Vial で書き込む間、GBC24 との通信を止める）
 
 ブラウザでは作れないもの（透過・クリックを通す・トレイ・ホットキー・OBS ブラウザソース）と、ページでは要らないもの（拡大率）は入れていません。
 
