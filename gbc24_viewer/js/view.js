@@ -292,10 +292,10 @@ export class ViewerView {
   labelOfCode(m, kc) {
     const f = this.flickIndex(m, kc);
     if (f >= 0) {
-      // 倒している間は、別名称があっても、いま入力される文字を出す (゛゜小 は倒さないので名前のまま)
+      // 押している間は、別名称があっても、いま選んでいる文字を出す (゛゜小 は倒さないので名前のまま)
       const st = m.st, held = st.flickKey === f + 1 && f !== Lb.FLICK_MARK;
       const l = Lb.flickLabel(f, st.flickAlpha, held ? st.flickDir : -1);
-      return held && st.flickDir > 0 ? l : this.withAlias(kc, l);
+      return held ? l : this.withAlias(kc, l);
     }
     return this.withAlias(kc, Lb.keyLabel(kc, tdOf(m, kc)));
   }
@@ -325,6 +325,19 @@ export class ViewerView {
     T.draw(this.g, '隠', b.cx, b.cy, size * 0.72, C_ON, true, 1);
   }
 
+  /** 倒している方向の印: キーの中央から、倒した側の辺へ開く明るい三角 (角はキーの丸みに合わせる) */
+  flickMark(r, rad, dir, a) {
+    const g = this.g, ud = dir & 1;                      // 1 上 / 2 右 / 3 下 / 4 左
+    const hw = (ud ? r.w : r.h) / 2 - rad, hd = (ud ? r.h : r.w) / 2 - rad;
+    const at = (s, n) => (dir === 1 ? [r.cx + s, r.cy - n] : dir === 2 ? [r.cx + n, r.cy + s] : dir === 3 ? [r.cx - s, r.cy + n] : [r.cx - n, r.cy - s]);
+    g.beginPath(); g.moveTo(r.cx, r.cy);
+    for (let i = 0; i < 10; i++) {
+      const t = (i < 5 ? 45 + i * 11.25 : 90 - (i - 5) * 11.25) * Math.PI / 180, c = hw + rad * Math.cos(t);
+      g.lineTo(...at(i < 5 ? -c : c, hd + rad * Math.sin(t)));
+    }
+    g.closePath(); g.fillStyle = T.css(withA(0xFFFFFFFF, a * 0.62)); g.fill();
+  }
+
   drawKey(L, x, y, w, h, l, under, k) {
     const u = L.U, gp = GAP * u, g = this.g;
     const r = R4(L.X(x) + gp, L.Y(y) + gp, L.X(x) + w * u - gp, L.Y(y) + h * u - gp);
@@ -340,6 +353,7 @@ export class ViewerView {
     }
     if (k.blink) this.strokeRound(r, rad, C_ACC2, 0.07 * u, false);
     if (k.hide) return;
+    if (l.flickDir > 0) this.flickMark(r, rad, l.flickDir, a);
     let fw = w * u - 2 * gp - 2 * KPAD * u, fh = Math.min(h, 1) * u - 2 * gp - 2 * KPAD * u;
     const fx = r.l + (r.w - fw) / 2;
     let fy = r.t + (r.h - fh) / 2;
