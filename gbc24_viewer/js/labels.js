@@ -5,8 +5,8 @@ import { ARR } from './geom.js';
 export const NORMAL = 0, NONE = 1, TRANS = 2;
 
 /** キーの上の文字。top = 上に小さく (修飾キー)、main = 大きく、sub = 下に小さく */
-export function newLbl() { return { top: [], main: [], sub: [], kind: NORMAL, td: false, alias: false }; }
-export function copyLbl(l) { return { top: [...l.top], main: [...l.main], sub: [...l.sub], kind: l.kind, td: l.td, alias: l.alias }; }
+export function newLbl() { return { top: [], main: [], sub: [], kind: NORMAL, td: false, alias: false, flick: null }; }
+export function copyLbl(l) { return { top: [...l.top], main: [...l.main], sub: [...l.sub], kind: l.kind, td: l.td, alias: l.alias, flick: l.flick }; }
 
 /** 記号キーを JIS の刻印で出す */
 export const opts = { jis: false };
@@ -60,14 +60,18 @@ const FLICK_CHAR = [
 /** フリック入力の行キーの名前 (i = 0〜11、alpha = 英字か) */
 export function flickRowName(i, alpha) { return FLICK_ROW[alpha ? 1 : 0][i]; }
 
-/** フリック入力の行キーに書く形。dir は押している間に倒している方向 (0 なし / 1 上 / 2 右 / 3 下 / 4 左)、押していなければ -1 */
+/** フリック入力の行キーに書く形。
+ *  倒していない間 (dir が 0 以下) は、倒さない・左・上・右・下の 5 文字を flick に入れる (キーの中央と四方に書く)。
+ *  倒している間 (dir = 1 上 / 2 右 / 3 下 / 4 左) は、その方向で入力される文字を大きく書く */
 export function flickLabel(i, alpha, dir) {
   const l = newLbl();
   const row = flickRowName(i, alpha);
   const chars = FLICK_CHAR[alpha ? 1 : 0][i];
-  if (dir < 0 || !chars) { one(l, row, null); return l; }
-  const ch = chars[dir ? (dir & 3) + 1 : 0];   // ファームと同じ並べ替え (上 2 / 右 3 / 下 4 / 左 1)
-  if (ch) one(l, ch, row); else one(l, row, null);
+  if (!chars) { one(l, row, null); return l; }                 // ゛゜小 / a⇔A
+  const ch = dir > 0 ? chars[(dir & 3) + 1] : '';              // ファームと同じ並べ替え (上 2 / 右 3 / 下 4 / 左 1)
+  if (ch) { one(l, ch, row); return l; }
+  one(l, chars[0], null);
+  l.flick = chars;
   return l;
 }
 

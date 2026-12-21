@@ -292,10 +292,10 @@ export class ViewerView {
   labelOfCode(m, kc) {
     const f = this.flickIndex(m, kc);
     if (f >= 0) {
-      // 押している間は、別名称があっても、いま入力される文字を出す (゛゜小 は倒さないので名前のまま)
+      // 倒している間は、別名称があっても、いま入力される文字を出す (゛゜小 は倒さないので名前のまま)
       const st = m.st, held = st.flickKey === f + 1 && f !== Lb.FLICK_MARK;
       const l = Lb.flickLabel(f, st.flickAlpha, held ? st.flickDir : -1);
-      return held ? l : this.withAlias(kc, l);
+      return held && st.flickDir > 0 ? l : this.withAlias(kc, l);
     }
     return this.withAlias(kc, Lb.keyLabel(kc, tdOf(m, kc)));
   }
@@ -349,7 +349,16 @@ export class ViewerView {
     }
     const tc = k.lit ? C_ON : (k.dim ? C_DIM : C_TEXT);
     if (k.faint) a *= 0.45;
-    if (l.kind === Lb.TRANS) {
+    if (l.flick) {
+      // フリック入力の行キー: 中央に「倒さない」の文字、左・上・右・下の端に、その方向へ倒したときの文字
+      const c = l.flick, big = 0.28 * u, small = 0.20 * u, off = 0.15 * u;
+      const sc = withA(k.lit ? C_ON : C_DIM, a);
+      T.draw(g, c[0], r.cx, r.cy, big, withA(tc, a), true, 1);
+      T.draw(g, c[1], r.l + off, r.cy, small, sc, true, 1);
+      T.draw(g, c[2], r.cx, r.t + off, small, sc, true, 1);
+      T.draw(g, c[3], r.r - off, r.cy, small, sc, true, 1);
+      T.draw(g, c[4], r.cx, r.b - off, small, sc, true, 1);
+    } else if (l.kind === Lb.TRANS) {
       if (under) T.label(g, under, fx, fy, fw, fh, KMAX * u, withA(k.lit ? C_ON : C_DIM, a * (k.lit ? 1 : 0.7)));
     } else if (l.kind === Lb.NONE) {
       T.label(g, l, fx, fy, fw, fh, KMAX * u * 0.8, withA(k.lit ? C_ON : C_DIM, a));
