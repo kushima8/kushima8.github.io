@@ -38,7 +38,38 @@ const CUSTOM = [
   ['マウス速度－', 'Joy Spd-'], ['デッドゾーン＋', 'Joy DZ+'], ['デッドゾーン－', 'Joy DZ-'],
   ['デッドゾーン初期化', 'Joy DZRst'], ['設定を表示', 'Config Show'], ['キャリブレーション', 'Joy Calib'],
   ['斜め入力切替', 'Joy Diag'], ['斜めしきい値＋', 'Joy T+'], ['斜めしきい値－', 'Joy T-'], ['斜めしきい値\n初期化', 'Joy TRst'],
+  ['かな⇔英字', 'Flick あa'],
 ];
+
+// ---- フリック入力 (行キーは User 0〜11。ファームの flick_sym・flick_out と同じ並び)
+export const FLICK_FIRST = 0x7E40, FLICK_COUNT = 12, FLICK_MARK = 9;
+const FLICK_ROW = [
+  ['あ', 'か', 'さ', 'た', 'な', 'は', 'ま', 'や', 'ら', '゛゜小', 'わ', '、。?!'],
+  ['@-_/', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ', 'a⇔A', '\'":;', '.,?!'],
+];
+// 倒さない / 左 / 上 / 右 / 下 の順。'' はその方向に何もない
+const FLICK_CHAR = [
+  [['あ', 'い', 'う', 'え', 'お'], ['か', 'き', 'く', 'け', 'こ'], ['さ', 'し', 'す', 'せ', 'そ'], ['た', 'ち', 'つ', 'て', 'と'],
+    ['な', 'に', 'ぬ', 'ね', 'の'], ['は', 'ひ', 'ふ', 'へ', 'ほ'], ['ま', 'み', 'む', 'め', 'も'], ['や', '（', 'ゆ', '）', 'よ'],
+    ['ら', 'り', 'る', 'れ', 'ろ'], null, ['わ', 'を', 'ん', 'ー', '〜'], ['、', '。', '？', '！', '…']],
+  [['@', '-', '_', '/', '1'], ['a', 'b', 'c', '', '2'], ['d', 'e', 'f', '', '3'], ['g', 'h', 'i', '', '4'],
+    ['j', 'k', 'l', '', '5'], ['m', 'n', 'o', '', '6'], ['p', 'q', 'r', 's', '7'], ['t', 'u', 'v', '', '8'],
+    ['w', 'x', 'y', 'z', '9'], null, ['\'', '"', ':', ';', '0'], ['.', ',', '?', '!', '']],
+];
+
+/** フリック入力の行キーの名前 (i = 0〜11、alpha = 英字か) */
+export function flickRowName(i, alpha) { return FLICK_ROW[alpha ? 1 : 0][i]; }
+
+/** フリック入力の行キーに書く形。dir は押している間に倒している方向 (0 なし / 1 上 / 2 右 / 3 下 / 4 左)、押していなければ -1 */
+export function flickLabel(i, alpha, dir) {
+  const l = newLbl();
+  const row = flickRowName(i, alpha);
+  const chars = FLICK_CHAR[alpha ? 1 : 0][i];
+  if (dir < 0 || !chars) { one(l, row, null); return l; }
+  const ch = chars[dir ? (dir & 3) + 1 : 0];   // ファームと同じ並べ替え (上 2 / 右 3 / 下 4 / 左 1)
+  if (ch) one(l, ch, row); else one(l, row, null);
+  return l;
+}
 
 const jpMap = new Map(JP.map((e) => [e[0], e]));
 const nameIdx = new Map();

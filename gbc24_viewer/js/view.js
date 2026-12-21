@@ -275,13 +275,30 @@ export class ViewerView {
     return r;
   }
 
-  aliasText(kc) {
+  aliasText(kc, m) {
     const a = this.hub.aliasOf(kc);
     if (a != null) return a.replace(/\n/g, ' ');
+    const f = m ? this.flickIndex(m, kc) : -1;
+    if (f >= 0) return Lb.flickRowName(f, m.st.flickAlpha);
     return Lb.keyText(kc);
   }
 
-  labelOfCode(m, kc) { return this.withAlias(kc, Lb.keyLabel(kc, tdOf(m, kc))); }
+  /** フリック入力の行キー (User 0〜11) なら何番目か。対応していないファームや、ほかのキーなら -1 */
+  flickIndex(m, kc) {
+    if (!m.info.valid || !m.info.flick || kc < Lb.FLICK_FIRST || kc >= Lb.FLICK_FIRST + Lb.FLICK_COUNT) return -1;
+    return kc - Lb.FLICK_FIRST;
+  }
+
+  labelOfCode(m, kc) {
+    const f = this.flickIndex(m, kc);
+    if (f >= 0) {
+      // 押している間は、別名称があっても、いま入力される文字を出す (゛゜小 は倒さないので名前のまま)
+      const st = m.st, held = st.flickKey === f + 1 && f !== Lb.FLICK_MARK;
+      const l = Lb.flickLabel(f, st.flickAlpha, held ? st.flickDir : -1);
+      return held ? l : this.withAlias(kc, l);
+    }
+    return this.withAlias(kc, Lb.keyLabel(kc, tdOf(m, kc)));
+  }
 
   /** 表示するレイヤーでのラベル。透過なら下のレイヤーで効く割り当てを under に入れる */
   labelAt(m, layer, r, c) {
@@ -1058,7 +1075,7 @@ export class ViewerView {
         if (isDir && st.pointing === P.PT_JOYSTICK) continue; // スティックの向きは下で積む
         const kc = codeAt(r, c), kh = hub.isHid(layer, hidBit(r, c));
         if (kc >= 0x5700 && kc <= 0x57FF && !hide && !kh) continue; // タップダンスは確定したときに積む
-        if (hide || kh) this.pushPos(Lb.posText(r, c), now); else this.pushHist(this.aliasText(kc), '', now);
+        if (hide || kh) this.pushPos(Lb.posText(r, c), now); else this.pushHist(this.aliasText(kc, m), '', now);
       }
     }
     // デジタルのスティック: 新しく倒した向きを、その向きのキーとして 1 回ずつ
@@ -1066,7 +1083,7 @@ export class ViewerView {
       for (let d = 1; d <= 4; d++) {
         if (!(newDir & (1 << d))) continue;
         const k = ARR[0].cross[d - 1];
-        if (hide || hub.isHid(layer, hidBit(k.r, k.c))) this.pushPos(Lb.posText(k.r, k.c), now); else this.pushHist(this.aliasText(codeAt(k.r, k.c)), '', now);
+        if (hide || hub.isHid(layer, hidBit(k.r, k.c))) this.pushPos(Lb.posText(k.r, k.c), now); else this.pushHist(this.aliasText(codeAt(k.r, k.c), m), '', now);
       }
     // ダイヤル: 回した向きの割り当て
     if (this.histTurn) {

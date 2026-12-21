@@ -33,7 +33,7 @@ export function dirMask(version, d) {
 export function newState() {
   return { version: 0, pointing: 0, vialLocked: false, matrix: new Array(ROWS).fill(0), layerState: 0, defaultLayerState: 0,
     mods: 0, encCw: 0, encCcw: 0, tdIndex: 0, tdCount: 0, tdPressed: false, tdFinished: false,
-    joyMode: 0, joyCal: 0, joyDir: 0, joyRawX: 0, joyRawY: 0, tbScroll: false, tbAmlEnabled: false, tbHaveBall: false, tbTotalX: 0, tbTotalY: 0 };
+    joyMode: 0, joyCal: 0, joyDir: 0, joyRawX: 0, joyRawY: 0, flickAlpha: false, flickKey: 0, flickDir: 0, tbScroll: false, tbAmlEnabled: false, tbHaveBall: false, tbTotalX: 0, tbTotalY: 0 };
 }
 
 export function parseState(r) {
@@ -58,6 +58,11 @@ export function parseState(r) {
     s.joyDir = u8(r, 17);
     s.joyRawX = le16(r, 18);
     s.joyRawY = le16(r, 20);
+    // フリック入力 (情報の flick が立っているファームだけ。それ以外は 0 のまま)
+    const f = u8(r, 15);
+    s.flickAlpha = (f & 0x80) !== 0;   // 英字 (false = かな)
+    s.flickDir = (f >> 4) & 0x07;      // 倒している方向 (0 なし / 1 上 / 2 右 / 3 下 / 4 左)
+    s.flickKey = f & 0x0F;             // 押している行キー + 1 (0 = なし。User 0 が 1)
   } else if (s.pointing === PT_TRACKBALL) {
     s.tbScroll = (u8(r, 16) & 1) !== 0;
     s.tbAmlEnabled = (u8(r, 16) & 2) !== 0;
@@ -100,7 +105,7 @@ export function parseConfig(r) {
 }
 
 export function newInfo() {
-  return { valid: false, version: 0, pointing: 0, mcu: 0xFF, oled: false, tapDance: false, oneShot: false, aml: false,
+  return { valid: false, version: 0, pointing: 0, mcu: 0xFF, oled: false, tapDance: false, oneShot: false, aml: false, flick: false,
     year: 0, month: 0, day: 0, hour: 0, minute: 0,
     speedMin: 1, speedMax: 50, speedStep: 5, speedDefault: 15,
     dzMin: [6, 4, 2], dzMax: [90, 90, 90], dzDefault: [54, 24, 12], dzStep: 2,
@@ -119,6 +124,7 @@ export function parseInfo(r) {
   i.tapDance = (u8(r, 6) & 2) !== 0;
   i.oneShot = (u8(r, 6) & 4) !== 0;
   i.aml = (u8(r, 6) & 8) !== 0;
+  i.flick = (u8(r, 6) & 0x10) !== 0; // フリック入力に対応したファーム (状態の [15] を返す)
   i.year = u8(r, 7); i.month = u8(r, 8); i.day = u8(r, 9); i.hour = u8(r, 10); i.minute = u8(r, 11);
   if (i.pointing === PT_JOYSTICK) {
     i.speedMin = u8(r, 12); i.speedMax = u8(r, 13); i.speedStep = u8(r, 14); i.speedDefault = u8(r, 15);
