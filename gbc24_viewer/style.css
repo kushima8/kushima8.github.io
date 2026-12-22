@@ -110,6 +110,16 @@ details.others .v { white-space: pre-wrap; padding: 2px 0 6px; }
 
 /* ---- 設定 (左にタブ。狭い画面では上に並べる) */
 dialog.wide { width: min(860px, 96vw); }
+/* 広い画面では右に寄せ、左に縮めた本体が見えるようにする (設定を変えるとすぐ見て分かるように) */
+@media (min-width: 1100px) {
+  body.docked { --dock: clamp(600px, 52vw, 860px); }
+  body.docked #stage { margin-right: var(--dock); }
+  body.docked dialog.wide { width: var(--dock); height: 100vh; max-height: none; margin: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: 0; }
+  body.docked dialog.wide::backdrop { background: none; }
+  body.docked #dlgForm { height: 100%; max-height: none; }
+  body.docked #dlgBody { flex: 1; min-height: 0; overflow: hidden; }
+  body.docked .settings { height: 100%; }
+}
 .settings { display: flex; gap: 14px; height: min(580px, calc(88vh - 140px)); }
 .tabs { display: flex; flex-direction: column; gap: 2px; flex: none; width: 196px; border-right: 1px solid var(--edge); padding-right: 10px; }
 .tabs button { text-align: left; padding: 9px 10px; border: 0; border-radius: 6px; background: none; cursor: pointer; font-size: 14px; color: var(--cap); }
@@ -148,7 +158,7 @@ select { width: 100%; background: var(--plate); color: var(--text); border: 1px 
   label.ck { padding: 7px 0; }
 }
 
-/* ---- 割り当てで探す の帯 */
+/* ---- キー配置から探す の帯 */
 #band { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--plate); border: 1px solid var(--acc2); border-radius: 10px; padding: 6px 8px; max-width: 100%; }
 #band .flabel { display: inline-flex; align-items: center; gap: 4px; color: var(--acc2); font-weight: 700; font-size: 14px; }
 #band .ficon svg { width: 18px; height: 18px; display: block; }
@@ -156,7 +166,7 @@ select { width: 100%; background: var(--plate); color: var(--text); border: 1px 
 #band .fres { color: var(--cap); font-size: 13px; flex: 1 1 100%; order: 3; min-height: 1.2em; }
 #band .fres.warn { color: var(--warn); }
 
-/* ---- 帯 (よく押すキー・過去のマッピング) */
+/* ---- 帯 (よく押すキー・過去のキー配置) */
 #band .ftot { color: var(--cap); font-size: 13px; }
 #band .ftop { flex: 1 1 100%; order: 4; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; max-height: 7.5em; overflow: auto; }
 #band .topi .cntn { color: var(--acc); }

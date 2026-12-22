@@ -82,19 +82,25 @@ function split2(t, sep) {
   return [cps.slice(0, h).join(''), cps.slice(h).join('')];
 }
 
+/** 添える文字が「長押し Shift」の形なら、「長押し」を「長」の印 (小さな枠) に縮めて描く。印の右に書く名前を返す (違えば null) */
+const HOLD = '長押し ', HOLD_BOX = 0.98, HOLD_GAP = 0.22; // 印の枠の大きさと、名前とのすき間 (文字の大きさに対して)
+const holdRest = (s) => (s.startsWith(HOLD) && s.length > HOLD.length ? s.slice(HOLD.length) : null);
+const subEm = (s) => { const r = holdRest(s); return r != null ? HOLD_BOX + HOLD_GAP + em(r, true) : em(s, true); };
+
 function nameFit(l, w, h, maxpx) {
   const r = {};
   r.nl = l.main;
   r.ns = fit(r.nl, w, h * (r.nl.length === 1 ? 0.58 : 0.66), maxpx * 0.9);
   const sc = l.sub.join('');
   r.sl = [sc];
-  r.ss = Math.min(maxpx * 0.62, (w - 2) / Math.max(em(sc, true) * 1.08, 0.1));
+  r.ss = Math.min(maxpx * 0.62, (w - 2) / Math.max(subEm(sc) * 1.08, 0.1));
   if (r.ss < maxpx * 0.4 && sc.includes('+')) {
     r.sl = split2(sc, '+');
     r.ss = maxpx * 0.5;
-    for (const x of r.sl) r.ss = Math.min(r.ss, (w - 2) / Math.max(em(x, true) * 1.08, 0.1));
+    for (const x of r.sl) r.ss = Math.min(r.ss, (w - 2) / Math.max(subEm(x) * 1.08, 0.1));
   }
   r.ss = Math.min(r.ss, r.ns * 0.75);
+  if (r.nl.length > 1 && !l.alias) r.ss *= 0.84; // 名前が 2 行のときは、キーの縁に付かないように少し小さく
   const tot = r.nl.length * r.ns * 1.12 + r.sl.length * r.ss * 1.1;
   if (tot > h) { r.ns *= h / tot; r.ss *= h / tot; }
   return r;
@@ -161,5 +167,22 @@ export function label(g, l0, x, y, w, h, maxpx, c) {
   let tot = 0;
   for (const a of ls) tot += a.lh;
   let yy = y + (h - tot) / 2;
-  for (const a of ls) { draw(g, a.s, cx, yy + a.lh / 2, a.size, a.col, true, 1); yy += a.lh; }
+  for (const a of ls) {
+    const rest = holdRest(a.s), cy = yy + a.lh / 2;
+    if (rest != null) { // 「長」を小さな枠に入れ、その右に名前
+      const s = a.size * 0.92, bs = s * HOLD_BOX, gp = s * HOLD_GAP, bx = cx - (bs + gp + em(rest, true) * s) / 2;
+      const by = cy - bs / 2, R = bs * 0.2;
+      g.fillStyle = css(alpha(c, 0.22));
+      g.beginPath();
+      g.moveTo(bx + R, by);
+      g.arcTo(bx + bs, by, bx + bs, by + bs, R);
+      g.arcTo(bx + bs, by + bs, bx, by + bs, R);
+      g.arcTo(bx, by + bs, bx, by, R);
+      g.arcTo(bx, by, bx + bs, by, R);
+      g.fill();
+      draw(g, '長', bx + bs / 2, cy, s * 0.76, a.col, true, 1);
+      draw(g, rest, bx + bs + gp, cy, s, a.col, true, 0);
+    } else draw(g, a.s, cx, cy, a.size, a.col, true, 1);
+    yy += a.lh;
+  }
 }

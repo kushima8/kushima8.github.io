@@ -42,6 +42,8 @@ export const TD_NAMES = ['1 回', '長押し', '2 回', '1 回＋長押し'];
 
 const argb = (a, r, g, b) => ((Math.max(0, Math.min(255, Math.trunc(a))) << 24) | (r << 16) | (g << 8) | b) >>> 0;
 const withA = (c, a) => T.alpha(c, a);
+/** a と b を t の割合で混ぜる (不透明) */
+const mixC = (a, b, t) => { const m = (s) => Math.round(((a >>> s) & 255) + (((b >>> s) & 255) - ((a >>> s) & 255)) * t) << s; return (0xFF000000 | m(16) | m(8) | m(0)) >>> 0; };
 const R4 = (l, t, r, b) => ({ l, t, r, b, get w() { return this.r - this.l; }, get h() { return this.b - this.t; },
   get cx() { return (this.l + this.r) / 2; }, get cy() { return (this.t + this.b) / 2; } });
 const inR = (r, x, y) => x >= r.l && x < r.r && y >= r.t && y < r.b;
@@ -67,7 +69,7 @@ export function allBits() {
   v.push(4 * 8 + 3, 4 * 8 + 2, 40, 41);
   return v;
 }
-/** 記録の割り当てを今の中身に当てはめた写し */
+/** 記録のキー配置を今の中身に当てはめた写し */
 export function recApply(cur, rec) {
   const m = Object.assign({}, cur);
   m.keymapValid = true;
@@ -108,9 +110,9 @@ export class ViewerView {
     this.onPart = null; this.onHelp = null;
     this.queued = false; this.alive = true;
     this.own = hub.newLatch();
-    this.find = null;      // 割り当てで探す: { q, cur } (ページだけ)
+    this.find = null;      // キー配置から探す: { q, cur } (ページだけ)
     this.stats = null;     // よく押すキー: { period } (ページだけ)
-    this.rec = null;       // 過去のマッピング: 表示中の記録 (ページだけ)
+    this.rec = null;       // 過去のキー配置: 表示中の記録 (ページだけ)
     this.findHits = []; this.findCount = [0, 0, 0, 0];
     this.hist = [];        // 入力の履歴: { text, sub, n, t } (新しいものが先)
     this.histPrevDown = new Array(ROWS).fill(0); this.prevTdActive = false; this.stickOut = false; this.rolling = false;
@@ -264,7 +266,7 @@ export class ViewerView {
     if (a == null || l.kind !== Lb.NORMAL) return l;
     let orig = l.top.join('');
     if (orig.length) orig += '+';
-    orig += l.main.join('');
+    orig += Lb.lineText(l);
     const hold = (kc >= 0x2000 && kc <= 0x4FFF) || l.td;
     if (hold && l.sub.length) orig += '／' + l.sub.join('');
     const r = Lb.newLbl();
@@ -416,9 +418,10 @@ export class ViewerView {
       const w = Math.max(T.em(t, true) * ts + 2 * pad, 0.44 * u * k);
       const r = R4(x, y, x + w, y + h);
       const on = l === view;
-      this.fillRound(r, 0.08 * u, on ? C_ACC : C_KEY);
-      this.strokeRound(r, 0.08 * u, on ? C_ACC : (l === cur ? C_ACC2 : C_EDGE), (l === cur && !on ? 0.035 : 0.02) * u, false);
-      T.draw(g, t, r.cx, r.cy, ts, on ? C_ON : C_TEXT, true, 1);
+      // 表示中のタブは白い枠 (文字の色)。橙で塗るのは押したキーだけにして、見分けやすくする
+      this.fillRound(r, 0.08 * u, on ? mixC(C_PLATE, C_TEXT, 0.16) : C_PLATE);
+      this.strokeRound(r, 0.08 * u, on ? C_TEXT : (l === cur ? C_ACC2 : C_EDGE), (on ? 0.045 : l === cur ? 0.035 : 0.02) * u, false);
+      T.draw(g, t, r.cx, r.cy, ts, on ? C_TEXT : mixC(C_PLATE, C_TEXT, 0.7), true, 1);
       if (live && l === def) {
         const bs = 0.13 * u * k, bwid = T.em('既定', true) * bs + 0.12 * u * k, bh = 0.2 * u * k;
         const br = R4(r.l + 0.06 * u, y - bh * 0.55, r.l + 0.06 * u + bwid, y - bh * 0.55 + bh);
@@ -426,7 +429,7 @@ export class ViewerView {
         T.draw(g, '既定', br.cx, br.cy, bs, C_ON, true, 1);
       }
       const badge = this.tabBadge ? this.tabBadge[l] : -1;
-      if (badge > 0) { // 割り当てで探す: そのレイヤーで見つかった数
+      if (badge > 0) { // キー配置から探す: そのレイヤーで見つかった数
         const bt = String(badge), bs = 0.15 * u, bw = Math.max(0.24 * u, T.em(bt, true) * bs + 0.1 * u);
         const br = R4(r.r - bw * 0.7, y - 0.1 * u, r.r - bw * 0.7 + bw, y - 0.1 * u + 0.22 * u);
         this.fillRound(br, 0.11 * u, C_ACC2);
@@ -753,7 +756,7 @@ export class ViewerView {
     g.lineCap = 'round'; g.lineJoin = 'round';
     applyPalette(hub.colors);
     const cur = hub.snapshot(this.own);
-    // 過去のマッピングを表示中は、その時の割り当てで描く (今と違うキーを点線で囲む)
+    // 過去のキー配置を表示中は、その時のキー配置で描く (今と違うキーを点線で囲む)
     const recNow = this.rec && !this.overlay ? this.rec : null;
     const m = recNow ? recApply(cur, recNow) : cur;
     const now = performance.now();
@@ -761,7 +764,7 @@ export class ViewerView {
     const live = isLive(m);
     const finding = !!this.find && !this.overlay;
     const banding = !this.overlay && !!(this.find || this.stats || this.rec);
-    const hide = hub.hideAll && !banding; // 帯を開いている間は割り当てを出す (EXE と同じ)
+    const hide = hub.hideAll && !banding; // 帯を開いている間は名前を出す (EXE と同じ)
     const hold = hub.keyFadeMs;
     if (finding) this.findRecompute(m);
     this.tabBadge = finding && this.find.q.trim() && this.findHits.length ? this.findCount : null;
@@ -874,7 +877,8 @@ export class ViewerView {
       const kh = hub.isHid(view, hidBit(k.r, k.c));
       if (!hide && !(this.overlay && kh) && td.active && m.keymapValid && m.keymap[view][k.r][k.c] === 0x5700 + td.idx && td.idx < m.tdCount) {
         l = Lb.copyLbl(l);
-        l.main = [this.aliasText(ViewerView.tdAct(td, td.act))];
+        const ac = ViewerView.tdAct(td, td.act);
+        l.main = this.hub.aliasOf(ac) != null ? [this.aliasText(ac)] : Lb.nameLines(ac);
         l.top = [];
         l.sub = [TD_NAMES[td.act]];
       }
@@ -999,7 +1003,7 @@ export class ViewerView {
     if (this.animating(now) || m.link === Link.UNLOCKING || this.hist.length) this.invalidate();
   }
 
-  // ============================================================ 割り当てで探す (EXE の帯と同じ決まり)
+  // ============================================================ キー配置から探す (EXE の帯と同じ決まり)
 
   /** キーに出ている名前 (表示名) と別名称だけで探す。QMK の名前や 16 進は探さない (ヒットしすぎるので) */
   findMatch(kc, q) {
@@ -1043,7 +1047,7 @@ export class ViewerView {
     }
   }
 
-  // ============================================================ よく押すキー・過去のマッピングの印
+  // ============================================================ よく押すキー・過去のキー配置の印
 
   static bitOfPart(p) { return p.enc >= 0 ? 40 + p.enc : p.row * 8 + p.col; }
   static countText(n) { return n >= 10000 ? Math.floor(n / 1000) + 'k' : String(n); }
@@ -1306,8 +1310,8 @@ export class ViewerView {
 }
 
 // ============================================================ 早見表 (PC 版 sheet.inc の移植)
-// 4 レイヤー分の割り当てと別名称を 1 枚に 2 × 2 で並べる (横は A4 横、縦・実際の配置は A4 縦)。座標は 300dpi の px。
-// 早見表は通常の表示の見え方で書く (全部隠すは効かず、隠したキーは「隠したキーにも割り当てを薄く出す」に合わせる)
+// 4 レイヤー分のキー配置と別名称を 1 枚に 2 × 2 で並べる (横は A4 横、縦・実際の配置は A4 縦)。座標は 300dpi の px。
+// 早見表は通常の表示の見え方で書く (全部隠すは効かず、隠したキーは「隠したキーにも名前を薄く出す」に合わせる)
 
 export const sheetPage = (arr) => (arr === 0 ? { w: 3508, h: 2480 } : { w: 2480, h: 3508 });
 
@@ -1330,7 +1334,7 @@ export function drawSheet(g, hub, m, opts) {
     for (let l = 0; l < 4; l++) if (opts.layers[l] && (!m.keymapValid || l < m.layerCount)) ls.push(l);
     const gx = mg, gy = mg + hh, gw = pg.w - 2 * mg, gh = pg.h - 2 * mg - hh - 40, gap = 90;
     const cw = (gw - gap) / 2, ch = (gh - gap) / 2;
-    if (!m.keymapValid) T.draw(g, 'GBC24 をつなぐと割り当てを書き出せます', pg.w / 2, pg.h / 2, 60, C_CAP, true, 1);
+    if (!m.keymapValid) T.draw(g, 'GBC24 をつなぐとキー配置を書き出せます', pg.w / 2, pg.h / 2, 60, C_CAP, true, 1);
     else ls.slice(0, 4).forEach((l, i) => sheetLayer(P0, m, l, opts.arr, { x: gx + (i % 2) * (cw + gap), y: gy + Math.floor(i / 2) * (ch + gap), w: cw, h: ch }));
     g.restore();
   } finally {

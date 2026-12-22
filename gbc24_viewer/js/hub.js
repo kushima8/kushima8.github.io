@@ -4,7 +4,7 @@ import { opts as labelOpts } from './labels.js';
 
 const KEY = 'gbc24viewer';
 export const DEFAULT_SET = '別名称なし';
-export const APP_VERSION = '1.1.0-web';
+export const APP_VERSION = '1.2.0-web';
 
 /** 色の初期設定 (PC 版の COL_DEF と同じ。名前は PC 版の ini のキー) */
 export const DEF_COLORS = {
@@ -12,8 +12,8 @@ export const DEF_COLORS = {
   Press: '#FFB000', PressText: '#141414', Turn: '#50BEFF', Push: '#FFB000', ChromaKey: '#00FF00',
 };
 // ヘッダーとメニューで並べ替え・出す／出さないを選べる物 (初めの並び)。右の番号は PC 版の MI_* (設定の持ち運び用)
-export const MENU_ITEMS = [['hide', '全部隠す', 3], ['alias', '別名称のセット', 7], ['rec', '過去のマッピング', 8], ['find', '割り当てで探す', 9],
-  ['stats', 'よく押すキー', 10], ['sheet', '早見表', 11], ['reload', '割り当てを読み直す', 15]];
+export const MENU_ITEMS = [['hide', '全部隠す', 3], ['alias', '別名称のセット', 7], ['rec', '過去のキー配置', 8], ['find', 'キー配置から探す', 9],
+  ['stats', 'よく押すキー', 10], ['sheet', '早見表', 11], ['reload', 'キー配置を読み直す', 15]];
 const MENU_KEYS = MENU_ITEMS.map((x) => x[0]);
 const PC_MENU_DEF = [3, 14, 4, 5, 6, 7, 8, 9, 10, 11, 15]; // PC 版の初めの並び (拡大率 14・透過 4・不透明度 5・クリックを通す 6 はページに無い)
 /** 保存されていた並びを直す (知らない物・重なりを除き、足りない物は初めの並びの順で後ろに足す) */
@@ -115,7 +115,7 @@ class Hub {
     this.statsSince = st.since || '';
     this.statsDays = st.days || {};
     this.pressSeen = null; this.statsDirty = false;
-    // 過去のマッピング (新しい順)
+    // 過去のキー配置 (新しい順)
     this.recs = readJson(KEY_RECS, []);
     this.recGenSeen = -1;
   }
@@ -125,7 +125,7 @@ class Hub {
     const g = (k, d) => (s[k] === undefined || s[k] === null ? d : s[k]);
     this.arr = g('arr', g('arrApp', 1)); if (![0, 1, 2].includes(this.arr)) this.arr = 1; // 0 横 / 1 縦 / 2 実際の配置 (ページと小窓で共通。EXE と同じ)
     this.hideAll = g('hideAll', false);
-    this.showOrig = g('showOrig', true);          // 元の割り当ても小さく出す
+    this.showOrig = g('showOrig', true);          // 元の名前も小さく出す
     this.showHiddenNormal = g('showHiddenNormal', true); // ページでは隠したキーも薄く出す
     this.symbolMode = g('symbolMode', 0);         // 0 自動 / 1 JIS / 2 US
     this.keepScreenOn = g('keepScreenOn', false);
@@ -207,7 +207,7 @@ class Hub {
     else labelOpts.jis = (navigator.language || '').toLowerCase().startsWith('ja'); // 自動: ブラウザの言語が日本語なら JIS
   }
 
-  // ---- 別名称 (割り当てごと。仕様書「別名称」)
+  // ---- 別名称 (キーコードごと。仕様書「別名称」)
   cur() { return this.sets[Math.max(0, Math.min(this.curSet, this.sets.length - 1))]; }
   aliasOf(kc) { return this.cur().a.get(kc); }
   setAlias(kc, name) { if (!name) this.cur().a.delete(kc); else this.cur().a.set(kc, name); this.save(); }
@@ -315,7 +315,7 @@ class Hub {
   /**
    * PC 版の「設定を書き出す…」のファイル (.gbc24viewer = zip) か names.json を読み込む。
    * 今の別名称のセット・隠したキー・レイヤーの名前・表示の設定を、読み込んだもので置き換える (足し合わせない。PC 版と同じ)。
-   * withData: 過去のマッピングと集計も読み込む。backup: 読み込む前の設定を 1 つ残す
+   * withData: 過去のキー配置と集計も読み込む。backup: 読み込む前の設定を 1 つ残す
    */
   async importPc(bytes, withData = false, backup = true) {
     const r = { sets: 0, aliases: 0, hidden: false, layers: false, view: false, data: false, error: null };
@@ -411,7 +411,7 @@ class Hub {
     return r;
   }
 
-  /** 設定を書き出す: PC 版の .gbc24viewer と同じ形 (manifest.json・GBC24Viewer.ini・names.json を入れた zip)。PC 版でも読み込める。withData で集計と過去のマッピングも入れる */
+  /** 設定を書き出す: PC 版の .gbc24viewer と同じ形 (manifest.json・GBC24Viewer.ini・names.json を入れた zip)。PC 版でも読み込める。withData で集計と過去のキー配置も入れる */
   exportPc(withData = false) {
     const day = dayKey();
     // PC 版は、自分より新しい版で書き出したファイルを読まないので、取り決めの版は PC 版と同じ 1.0.0 にする
@@ -496,7 +496,7 @@ class Hub {
   }
   statsClear() { this.statsDays = {}; this.statsSince = ''; this.statsDirty = true; this.statsSave(); this.notifyChanged(); }
 
-  // ---- 過去のマッピング (PC 版の history/*.json と同じ中身)
+  // ---- 過去のキー配置 (PC 版の history/*.json と同じ中身)
   recFromModel(m, manual) {
     const r = { time: nowIso(), name: '', memo: '', manual, pointing: m.info.valid ? m.info.pointing : m.st.pointing, mcu: m.info.mcu, vial: !!m.isVial,
       layers: Math.min(4, m.layerCount), km: [] };
@@ -512,7 +512,7 @@ class Hub {
     return n;
   }
   recsSave() { if (!writeJson(KEY_RECS, this.recs)) this.toast('記録を保存できませんでした（ブラウザの保存領域がいっぱいかもしれません）'); }
-  /** 割り当てを読んだら、同じ種類の直前の記録と比べて、違えば自動で記録する (デモは記録しない)。自動の記録は新しい 50 件まで */
+  /** キー配置を読んだら、同じ種類の直前の記録と比べて、違えば自動で記録する (デモは記録しない)。自動の記録は新しい 50 件まで */
   recAuto(m, bits) {
     if (!m.keymapValid || m.link !== 'OK' || m.keymapGen === this.recGenSeen) return;
     this.recGenSeen = m.keymapGen;

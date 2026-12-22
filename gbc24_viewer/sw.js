@@ -1,6 +1,6 @@
 // オフラインでも開けるように、ページの部品を取っておく。
 // 新しい版を出したら VERSION を変える (古い部品を捨てて入れ直す)
-const VERSION = 'gbc24viewer-web-1.1.0-r5';
+const VERSION = 'gbc24viewer-web-1.2.0-r1';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/icon.svg',
   'fonts/NotoJP-Regular.woff2', 'fonts/NotoJP-Bold.woff2',
   'js/app.js', 'js/comm.js', 'js/geom.js', 'js/hid.js', 'js/hub.js', 'js/keynames.js', 'js/labels.js', 'js/model.js',

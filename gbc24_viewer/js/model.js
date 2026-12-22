@@ -29,7 +29,7 @@ export function newModel() {
     encCwTotal: 0, encCcwTotal: 0, tbX: 0, tbY: 0,
     unlockCounter: 0, unlockMax: 50, unlockKeys: Array.from({ length: 8 }, () => z(2)), unlockKeyCount: 0,
     pollHz: 0, macroCount: 0, macroLen: 0, macroBuf: new Uint8Array(2048), seq: 0,
-    keymapGen: 0, // 割り当てを読み直すたびに増える (過去のマッピングの自動の記録に使う)
+    keymapGen: 0, // キー配置を読み直すたびに増える (過去のキー配置の自動の記録に使う)
   };
 }
 

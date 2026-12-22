@@ -317,7 +317,7 @@ function demoStep() {
   hub.notifyChanged();
 }
 
-/** 割り当て・情報欄・光り方などを全部空にする (デモを切ったとき) */
+/** キー配置・情報欄・光り方などを全部空にする (デモを切ったとき) */
 function clearModel(l) {
   const blank = newModel();
   blank.link = l;
@@ -362,7 +362,7 @@ async function loop() {
     return;
   }
   if (!hidSupported()) { setLink(Link.NO_WEBHID); await Promise.race([sleep(1000), kickP]); return; }
-  if (hub.manualOff) { // 「切断する」: 通信を止めて、GBC24 を手放す (割り当ては薄く残す)
+  if (hub.manualOff) { // 「切断する」: 通信を止めて、GBC24 を手放す (キー配置は薄く残す)
     await link.close();
     setPresent(!!(await findGranted()));
     setLink(Link.OFF);

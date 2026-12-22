@@ -1,5 +1,5 @@
 // ページの画面 (PC 版 EXE の UI に合わせる。マウスでもタッチでも同じことができるようにする)
-//  - ヘッダー: 左に 切断／再接続・並び・小窓 (EXE の配信モードに当たる)、続けて 全部隠す・別名称のセット・割り当てを読み直す、右端に 設定・⋮
+//  - ヘッダー: 左に 切断／再接続・並び・小窓 (EXE の配信モードに当たる)、続けて 全部隠す・別名称のセット・キー配置を読み直す、右端に 設定・⋮
 //  - 右クリック (タッチは長押し) と ⋮ で同じメニュー
 //  - キーをクリック (タップ) すると吹き出し。別名称の入力と「このキーを隠す」もここ
 //  - 設定はタブ (EXE の設定画面のタブのうち、ブラウザでできるもの)
@@ -82,6 +82,7 @@ function dialog(title, body, buttons = [{ text: '閉じる', main: true }], onCl
   dlgDone(); // 前の窓の後始末 (close の知らせは次の窓を開いたあとに届くので、ここで済ませる)
   closeBubble(true);
   dlg.classList.toggle('wide', wide);
+  document.body.classList.toggle('docked', wide); // 設定は画面の右に寄せて、左に本体が見えるようにする (広い画面だけ。style.css)
   $('#dlgTitle').textContent = title;
   const b = $('#dlgBody');
   b.replaceChildren(...(Array.isArray(body) ? body : [body]));
@@ -97,7 +98,7 @@ function dialog(title, body, buttons = [{ text: '閉じる', main: true }], onCl
   b.scrollTop = 0;
 }
 function dlgDone() { const f = dlgClose; dlgClose = null; if (f) f(); }
-dlg.addEventListener('close', () => { if (!dlg.open) dlgDone(); }); // 開いていれば、前の窓の遅れた知らせなので何もしない
+dlg.addEventListener('close', () => { if (!dlg.open) { document.body.classList.remove('docked'); dlgDone(); } }); // 開いていれば、前の窓の遅れた知らせなので何もしない
 const sec = (t) => el('div', { class: 'sec' }, t);
 const note = (t) => el('div', { class: 'note' }, t);
 const p = (t) => el('p', {}, t);
@@ -188,12 +189,12 @@ function buildHeader() {
   if (!('documentPictureInPicture' in window)) H.pip.hidden = true;
   H.hide = iconBtn('hide', '全部隠す', () => { hub.hideAll = !hub.hideAll; hub.save(); });
   H.alias = iconBtn('alias', '別名称のセット', (e) => openMenu(setMenuItems(), e.currentTarget));
-  H.rec = iconBtn('rec', '過去のマッピング', (e) => openMenu(recMenuItems(), e.currentTarget));
-  H.find = iconBtn('find', '割り当てで探す（Ctrl+F）', () => toggleFind());
+  H.rec = iconBtn('rec', '過去のキー配置', (e) => openMenu(recMenuItems(), e.currentTarget));
+  H.find = iconBtn('find', 'キー配置から探す（Ctrl+F）', () => toggleFind());
   H.stats = iconBtn('stats', 'よく押すキー', () => toggleStats());
   H.sheet = iconBtn('sheet', '早見表を書き出す', () => showSettings('sheet'));
-  H.reload = iconBtn('refresh', '割り当てを読み直す', () => reloadKeymap());
-  // EXE の「全部ヘッダー」の並び: 全部隠す・別名称・過去のマッピング・探す・よく押すキー・早見表・割り当てを読み直す
+  H.reload = iconBtn('refresh', 'キー配置を読み直す', () => reloadKeymap());
+  // EXE の「全部ヘッダー」の並び: 全部隠す・別名称・過去のキー配置・探す・よく押すキー・早見表・キー配置を読み直す
   H.sep = el('span', { class: 'sep' });
   tools.append(H.unlock, H.conn, H.seg, H.pip, H.sep);
   layoutHeader();
@@ -269,7 +270,7 @@ function toggleConn() {
 function reloadKeymap() {
   if (hub.model.link !== Link.OK) { toast('GBC24 とつながっていないので、読み直せません'); return; }
   hub.reqReload = true; kick();
-  toast('割り当てを読み直します');
+  toast('キー配置を読み直します');
 }
 
 // ============================================================ メニュー (右クリック・長押し・⋮ で同じ)
@@ -284,15 +285,15 @@ function mainMenuItems() {
   for (const a of [2, 1, 0]) items.push({ text: ARR_NAMES[a], radio: hub.arr === a, act: () => { hub.arr = a; hub.save(); } });
   items.push({ sep: true });
   if ('documentPictureInPicture' in window) items.push({ text: pipWin ? '小窓を閉じる' : '小窓で表示（配信モード）', act: () => togglePip() });
-  // 並べ替えられる物: ヘッダーと同じ並びで出す (設定でメニューに出さない物は除く)。見出しの付くまとまり (別名称のセット・過去のマッピング) は線で区切る
+  // 並べ替えられる物: ヘッダーと同じ並びで出す (設定でメニューに出さない物は除く)。見出しの付くまとまり (別名称のセット・過去のキー配置) は線で区切る
   const block = {
     hide: () => [{ text: '全部隠す', check: hub.hideAll, act: () => { hub.hideAll = !hub.hideAll; hub.save(); } }],
     alias: () => [{ head: '別名称のセット' }, ...setMenuItems().filter((x) => !x.head && !x.sep)],
     rec: () => recMenuItems(),
-    find: () => [{ text: '割り当てで探す…（Ctrl+F）', check: !!board?.find, act: () => toggleFind() }],
+    find: () => [{ text: 'キー配置から探す…（Ctrl+F）', check: !!board?.find, act: () => toggleFind() }],
     stats: () => [{ text: 'よく押すキーを表示', check: !!board?.stats, act: () => toggleStats() }],
     sheet: () => [{ text: '早見表を書き出す…', act: () => showSettings('sheet') }],
-    reload: () => [{ text: '割り当てを読み直す', disabled: hub.model.link !== Link.OK, act: () => reloadKeymap() }],
+    reload: () => [{ text: 'キー配置を読み直す', disabled: hub.model.link !== Link.OK, act: () => reloadKeymap() }],
   };
   const sepOnce = () => { if (items.length && !items[items.length - 1].sep) items.push({ sep: true }); };
   for (const k of hub.menuOrder) {
@@ -309,10 +310,10 @@ function mainMenuItems() {
 }
 
 function recMenuItems() {
-  const items = [{ head: '過去のマッピング' }];
+  const items = [{ head: '過去のキー配置' }];
   hub.recs.slice(0, 15).forEach((r, i) => items.push({ text: recTitle(r), radio: board?.rec === r, act: () => openRec(r) }));
   if (!hub.recs.length) items.push({ text: '（記録はまだありません）', disabled: true, act: () => {} });
-  items.push({ text: '今の割り当てを保存…', disabled: !hub.model.keymapValid || hub.model.link === Link.DEMO, act: () => showSettings('recs', true) });
+  items.push({ text: '今のキー配置を保存…', disabled: !hub.model.keymapValid || hub.model.link === Link.DEMO, act: () => showSettings('recs', true) });
   items.push({ text: '記録の一覧…', act: () => showSettings('recs') });
   return items;
 }
@@ -361,7 +362,7 @@ document.addEventListener('keydown', (e) => {
   else if (board?.stats) closeStats();
   else if (board?.rec) closeRec();
 });
-// Ctrl+F (Mac は ⌘F): 割り当てで探す
+// Ctrl+F (Mac は ⌘F): キー配置から探す
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f' && !dlg.open) { e.preventDefault(); openFind(); }
 });
@@ -390,9 +391,9 @@ async function pickDevice() {
   else showConnectHelp();
 }
 
-// ============================================================ 割り当てで探す (EXE の帯。本体の上に出す)
+// ============================================================ キー配置から探す (EXE の帯。本体の上に出す)
 
-/** 帯は 1 つだけ開く (探す・よく押すキー・過去のマッピング) */
+/** 帯は 1 つだけ開く (探す・よく押すキー・過去のキー配置) */
 function closeBands(except) {
   if (except !== 'find' && board.find) closeFind();
   if (except !== 'stats' && board.stats) closeStats();
@@ -412,7 +413,7 @@ function openFind() {
   closeBands('find');
   if (!board.find) {
     board.find = { q: '', cur: -1 };
-    const inp = el('input', { type: 'text', id: 'findq', placeholder: '「Ctrl+Z」「戻る」など（キーの名前と別名称で探します）', 'aria-label': '割り当てで探す', autocomplete: 'off' });
+    const inp = el('input', { type: 'text', id: 'findq', placeholder: '「Ctrl+Z」「戻る」など（キーの名前と別名称で探します）', 'aria-label': 'キー配置から探す', autocomplete: 'off' });
     const res = el('span', { class: 'fres', 'aria-live': 'polite' });
     const x = el('button', { type: 'button', class: 'icon small', title: '閉じる（Esc）', 'aria-label': '探すのをやめる' }, '✕');
     x.addEventListener('click', () => closeFind());
@@ -473,7 +474,7 @@ function updateStatsBand() {
   });
 }
 
-// ---- 過去のマッピング (帯: 表示中の記録・今と違うキーの数・今に戻る・違うキーの一覧)
+// ---- 過去のキー配置 (帯: 表示中の記録・今と違うキーの数・今に戻る・違うキーの一覧)
 function openRec(r) {
   closeBubble(true);
   closeBands('rec');
@@ -489,7 +490,7 @@ function closeRec() { if (!board.rec) return; board.rec = null; board.follow = t
 function updateRecBand() {
   if (!board?.rec) return;
   const r = board.rec, m = hub.model;
-  if (!m.keymapValid) { $('#band .ftot').textContent = '今の割り当てを読むと、違うキーを比べられます'; $('#band .ftop').replaceChildren(); return; }
+  if (!m.keymapValid) { $('#band .ftot').textContent = '今のキー配置を読むと、違うキーを比べられます'; $('#band .ftop').replaceChildren(); return; }
   const now = hub.recFromModel(m, false), bits = allBits();
   const diffs = [];
   for (let l = 0; l < Math.max(r.layers, now.layers); l++)
@@ -516,7 +517,7 @@ function updateFindText() {
   const m = hub.model;
   let t = '', warn = false;
   if (!q) t = '';
-  else if (!m.keymapValid) t = '割り当てを読んでから探せます';
+  else if (!m.keymapValid) t = 'キー配置を読んでから探せます';
   else if (!board.findHits.length) { t = '見つかりません'; warn = true; }
   else {
     t = '全部で ' + board.findHits.length + ' 件（' + Array.from({ length: Math.min(4, m.layerCount) }, (_, l) => l + '：' + board.findCount[l]).join('・') + '）';
@@ -553,7 +554,7 @@ function codeWords(m, kc) {
     const t = tdOf(m, kc);
     if (t.valid) {
       const lb = Lb.keyLabel(kc, t);
-      let s = lb.top.map((x) => x + '+').join('') + lb.main.join(' ');
+      let s = lb.top.map((x) => x + '+').join('') + Lb.lineText(lb);
       if (lb.sub.length) s += '（' + lb.sub.join('') + '）';
       return s;
     }
@@ -607,11 +608,11 @@ function macroWords(m, idx) {
 
 const rawCode = (m, layer, row, col, enc) => { const l = Math.min(layer, m.layerCount - 1); return enc >= 0 ? m.enc[l][enc] : m.keymap[l][row][col]; };
 
-/** 割り当ての書き方 (吹き出しと設定の一覧で同じ) */
+/** キーの内容の書き方 (吹き出しと設定の一覧で同じ) */
 function assignText(m, kc) {
   if (kc === 0) return 'なし（未設定）';
   const lb = Lb.keyLabel(kc, tdOf(m, kc));
-  let s = lb.top.map((t) => t + '+').join('') + lb.main.join(' ');
+  let s = lb.top.map((t) => t + '+').join('') + Lb.lineText(lb);
   if (lb.sub.length) s += '（' + lb.sub.join('') + '）';
   return s;
 }
@@ -653,7 +654,7 @@ function closeBubble(commit) {
 function showBubble(layer, row, col, enc, rect) {
   closeBubble(true);
   const m = hub.snapshot(false);
-  if (!m.keymapValid) { toast('まだ割り当てを読んでいません'); return; }
+  if (!m.keymapValid) { toast('まだキー配置を読んでいません'); return; }
   const lay = Math.min(layer, m.layerCount - 1);
   let from = lay;
   let code = rawCode(m, lay, row, col, enc);
@@ -666,8 +667,8 @@ function showBubble(layer, row, col, enc, rect) {
   let assign = assignText(m, kc);
   const al = hub.aliasOf(kc);
   if (al) assign = al.replace(/\n/g, ' ') + '（' + assign + '）';
-  if (rawCode(m, lay, row, col, enc) === 0x0001) assign += '\n透過（レイヤー' + from + ' の割り当てが効きます）';
-  body.append(rowKV(hub.layerTitle(lay) + ' の割り当て', assign));
+  if (rawCode(m, lay, row, col, enc) === 0x0001) assign += '\n透過（レイヤー' + from + ' のキーが効きます）';
+  body.append(rowKV(hub.layerTitle(lay) + ' のキー配置', assign));
   const q = Lb.qmkName(kc);
   body.append(rowKV('キーコード', hex4(kc) + (q ? '・' + q : '')));
   if (kc >= 0x2000 && kc <= 0x4FFF) {
@@ -689,7 +690,7 @@ function showBubble(layer, row, col, enc, rect) {
   body.append(el('details', { class: 'others' }, el('summary', {}, '他のレイヤー'),
     el('div', { class: 'v' }, Array.from({ length: nl }, (_, l) => hub.layerTitle(l) + '　' + codeWords(m, rawCode(m, l, row, col, enc))).join('\n'))));
 
-  // 別名称 (割り当てごと。同じ割り当てなら、どのキーでも同じ名前で出る)
+  // 別名称 (キーコードごと。同じキーコードなら、どのキーでも同じ名前で出る)
   const canAlias = kc !== 0x0000 && kc !== 0x0001;
   let ai = null;
   if (canAlias) {
@@ -737,7 +738,7 @@ function showSettings(tab, arg) {
   closeMenu();
   const tabs = [
     ['view', '通常の表示'], ['pip', '小窓の表示'], ['color', '色'], ['names', 'レイヤーとキーの名前'], ['menu', 'ボタンの並び'], ['light', '光・ダイヤル・接続'],
-    ['recs', '過去のマッピング'], ['sheet', '早見表'], ['stats', 'よく押すキー'], ['about', 'このページについて'],
+    ['recs', '過去のキー配置'], ['sheet', '早見表'], ['stats', 'よく押すキー'], ['about', 'このページについて'],
   ];
   if (tab) lastTab = tab;
   const nav = el('div', { class: 'tabs', role: 'tablist' });
@@ -774,7 +775,7 @@ function arrChoice() { return choice('並び（ページと小窓で共通）', 
 function tabView(c) {
   c.append(sec('本体'), arrChoice(), check('全部隠す（ページと小窓で共通）', hub.hideAll, (v) => { hub.hideAll = v; }));
   c.append(sec('情報欄'), check('情報欄を出す', hub.appInfo, (v) => { hub.appInfo = v; }), infoItems('app'), check('タップダンスの行（Vial 版のとき）', hub.appTdRow, (v) => { hub.appTdRow = v; }));
-  c.append(sec('隠したキー'), check('ページでは隠したキーにも割り当てを薄く出す', hub.showHiddenNormal, (v) => { hub.showHiddenNormal = v; }));
+  c.append(sec('隠したキー'), check('ページでは隠したキーにも名前を薄く出す', hub.showHiddenNormal, (v) => { hub.showHiddenNormal = v; }));
   const any = hub.anyHidden();
   c.append(el('div', { class: 'brow' }, btn('キーごとに隠したものをすべて戻す', (e) => { hub.hidden = [0, 0, 0, 0]; hub.save(); e.currentTarget.disabled = true; toast('戻しました'); }, any ? '' : 'dim')));
   c.append(note('キーごとに隠すのは、キーを押して出る吹き出しの「このキーを隠す」からです。小窓では、隠したキーの文字を消します。'));
@@ -836,7 +837,7 @@ function tabMenu(c) {
   };
   draw();
   c.append(list, el('div', { class: 'brow' }, resetB));
-  c.append(note('両方外した物は、ヘッダーにもメニューにも出ません（割り当てで探すは Ctrl+F で使えます）。ここでチェックを戻すと、また出ます。'));
+  c.append(note('両方外した物は、ヘッダーにもメニューにも出ません（「キー配置から探す」は Ctrl+F で使えます）。ここでチェックを戻すと、また出ます。'));
 }
 
 function tabPip(c) {
@@ -851,7 +852,7 @@ function tabPip(c) {
   c.append(check('入力の履歴を出す（本体の右に、直近の操作を縦 1 列で積みます）', hub.pipHistory, (v) => { hub.pipHistory = v; }));
   c.append(slider('出す数', 3, 15, 1, hub.pipHistCount, (v) => v + ' 件', (v) => { hub.pipHistCount = v; }));
   c.append(slider('消えるまで', 1, 30, 1, hub.pipHistSec, (v) => v + ' 秒', (v) => { hub.pipHistSec = v; }));
-  c.append(note('同じ入力が続くと「×4」のようにまとめます。全部隠す・隠したキーは、割り当ての代わりにキーの位置を出します。小窓の大きさは、履歴の列の分だけ横に広がります。'));
+  c.append(note('同じ入力が続くと「×4」のようにまとめます。全部隠す・隠したキーは、名前の代わりにキーの位置を出します。小窓の大きさは、履歴の列の分だけ横に広がります。'));
   c.append(sec('小窓について'));
   c.append(note('ヘッダーの小窓のボタン（または右クリック「小窓で表示」）で、ほかのアプリより手前に出る小さな窓で出します。EXE の配信モードに当たります。窓の端をドラッグすると大きさが変わります。'));
   c.append(note('小窓は透明にできず、下のアプリへクリックを通すこともできません（ブラウザの決まり）。重ねずに、画面の空いている所に置いてください。このページのタブを閉じると、小窓も閉じます。'));
@@ -883,7 +884,7 @@ function tabNames(c) {
   c.append(sec('別名称'));
   const setsBox = el('div');
   const listBox = el('div');
-  c.append(setsBox, check('別名称のキーに元の割り当ても小さく出す', hub.showOrig, (v) => { hub.showOrig = v; }), listBox);
+  c.append(setsBox, check('別名称のキーに元の名前も小さく出す', hub.showOrig, (v) => { hub.showOrig = v; }), listBox);
   const drawSets = () => {
     setsBox.replaceChildren();
     const sel = el('select', { 'aria-label': '使うセット' });
@@ -925,7 +926,7 @@ function tabNames(c) {
       x.addEventListener('click', () => { hub.setAlias(kc, ''); drawList(); drawSets(); });
       tbl.append(el('div', { class: 'arow' }, el('div', { class: 'acode' }, assignText(m, kc), el('div', { class: 'note' }, hex4(kc))), el('div', {}, ai.ta, ai.nt), x));
     }
-    // 追加: 今の割り当てから選ぶ
+    // 追加: 今のキー配置から選ぶ
     const codes = new Set();
     if (m.keymapValid) for (let l = 0; l < Math.min(m.layerCount, 4); l++) {
       for (const row of m.keymap[l]) for (const k of row) if (k > 1) codes.add(k);
@@ -933,9 +934,9 @@ function tabNames(c) {
     }
     for (const [kc] of entries) codes.delete(kc);
     const add = el('div', { class: 'field' }, el('div', { class: 'h' }, '別名称を追加'));
-    if (!codes.size) add.append(note(m.keymapValid ? '今の割り当てには、別名称のないものが残っていません。' : 'GBC24 とつなぐと、今の割り当てから選んで追加できます。キーを押して出る吹き出しからも付けられます。'));
+    if (!codes.size) add.append(note(m.keymapValid ? '今のキー配置には、別名称のないキーが残っていません。' : 'GBC24 とつなぐと、今のキー配置から選んで追加できます。キーを押して出る吹き出しからも付けられます。'));
     else {
-      const sel = el('select', { 'aria-label': '別名称を付ける割り当て' });
+      const sel = el('select', { 'aria-label': '別名称を付けるキー' });
       [...codes].sort((a, b) => a - b).forEach((kc) => sel.append(el('option', { value: kc }, assignText(m, kc) + '（' + hex4(kc) + '）')));
       const ai = aliasInput('', () => doAdd());
       ai.ta.rows = 1;
@@ -975,7 +976,7 @@ function tabLight(c) {
     sel.addEventListener('change', () => { hub.devIndex = Number(sel.value); hub.reqReopen = true; hub.save(); kick(); toast((hub.devIndex + 1) + ' 台目の GBC24 を出します'); });
     c.append(el('div', { class: 'field' }, el('div', { class: 'h' }, '表示する GBC24（' + hub.deviceCount + ' 台つながっています。つないだ順に 1 台目・2 台目と数えます）'), sel));
   }
-  const b = el('div', { class: 'brow' }, btn('割り当てを読み直す', () => reloadKeymap()));
+  const b = el('div', { class: 'brow' }, btn('キー配置を読み直す', () => reloadKeymap()));
   if (hidSupported()) b.append(btn('GBC24 を選ぶ…', () => { dlg.close(); pickDevice(); }));
   c.append(b);
   if ('wakeLock' in navigator) c.append(sec('画面'), check('表示している間は画面を消さない', hub.keepScreenOn, (v) => { hub.keepScreenOn = v; applyWake(); }));
@@ -1009,18 +1010,18 @@ function tabColor(c) {
 
 function tabRecs(c) {
   const m = hub.model;
-  c.append(note('接続して割り当てを読んだとき、前の記録と違えば自動で記録します（自動の記録は新しい 50 件まで）。名前を付けて手動で残すこともできます。記録は見るだけで、割り当ての変更は Remap・Vial で行います。'));
-  // 今の割り当てを保存
+  c.append(note('接続してキー配置を読んだとき、前の記録と違えば自動で記録します（自動の記録は新しい 50 件まで）。名前を付けて手動で残すこともできます。記録は見るだけで、キー配置の変更は Remap・Vial で行います。'));
+  // 今のキー配置を保存
   const name = el('input', { type: 'text', placeholder: '名前（20 文字まで）', 'aria-label': '記録の名前' });
   const memo = el('input', { type: 'text', placeholder: 'メモ（100 文字まで）', 'aria-label': '記録のメモ' });
   const can = m.keymapValid && m.link !== Link.DEMO;
-  const save = btn('今の割り当てを保存', () => {
+  const save = btn('今のキー配置を保存', () => {
     hub.recSaveNow(hub.model, cleanName(name.value, 20), cleanName(memo.value, 100));
-    toast('今の割り当てを保存しました'); showSettings('recs');
+    toast('今のキー配置を保存しました'); showSettings('recs');
   }, can ? '' : 'dim');
   save.disabled = !can;
-  c.append(sec('今の割り当てを保存'), name, memo, el('div', { class: 'brow' }, save));
-  if (!can) c.append(note(m.link === Link.DEMO ? 'デモ表示の割り当ては保存しません。' : 'GBC24 とつないで割り当てを読むと保存できます。'));
+  c.append(sec('今のキー配置を保存'), name, memo, el('div', { class: 'brow' }, save));
+  if (!can) c.append(note(m.link === Link.DEMO ? 'デモ表示のキー配置は保存しません。' : 'GBC24 とつないでキー配置を読むと保存できます。'));
   if (tabArg === true && can) setTimeout(() => name.focus(), 50);
   // 記録の一覧
   c.append(sec('記録の一覧（' + hub.recs.length + ' 件）'));
@@ -1062,7 +1063,7 @@ let sheetOpt = null;
 function tabSheet(c) {
   if (!sheetOpt) sheetOpt = { layers: [true, true, true, true], arr: hub.arr, white: false, fmt: 0 };
   const o = sheetOpt;
-  c.append(note('4 レイヤー分の割り当てと別名称を、A4 の 1 枚に 2 × 2 で並べます（横は A4 横、縦・実際の配置は A4 縦）。全部隠すは効かず、隠したキーは「通常の表示」の設定に合わせます。'));
+  c.append(note('4 レイヤー分のキー配置と別名称を、A4 の 1 枚に 2 × 2 で並べます（横は A4 横、縦・実際の配置は A4 縦）。全部隠すは効かず、隠したキーは「通常の表示」の設定に合わせます。'));
   const lay = el('div', { class: 'checks' });
   for (let l = 0; l < 4; l++) {
     const i = el('input', { type: 'checkbox' }); i.checked = o.layers[l];
@@ -1084,7 +1085,7 @@ function tabSheet(c) {
   c.append(sec('プレビュー'), box);
   const out = btn('書き出す…', () => exportSheet(o), 'main2');
   c.append(el('div', { class: 'brow' }, out));
-  if (!hub.model.keymapValid) c.append(note('GBC24 とつないで割り当てを読むと書き出せます。'));
+  if (!hub.model.keymapValid) c.append(note('GBC24 とつないでキー配置を読むと書き出せます。'));
   function draw() {
     const pg = sheetPage(o.arr), sc = Math.min((box.clientWidth - 12) / pg.w, 300 / pg.h);
     const dpr = window.devicePixelRatio || 1;
@@ -1099,7 +1100,7 @@ function tabSheet(c) {
 function sheetArgs(o) { return { layers: o.layers, arr: o.arr, white: o.white, setName: hub.currentSetName(), date: dayKey(), version: APP_VERSION }; }
 async function exportSheet(o) {
   const m = hub.snapshot(false);
-  if (!m.keymapValid) { toast('GBC24 とつないで割り当てを読むと書き出せます'); return; }
+  if (!m.keymapValid) { toast('GBC24 とつないでキー配置を読むと書き出せます'); return; }
   const pg = sheetPage(o.arr);
   const cv = document.createElement('canvas');
   cv.width = pg.w; cv.height = pg.h;
@@ -1154,7 +1155,7 @@ function tabAbout(c) {
   c.append(sec('設定の書き出し・読み込み'));
   c.append(note('PC 版と同じ形のファイル（.gbc24viewer）です。PC 版・別のブラウザとのあいだで、別名称・隠したキー・レイヤーの名前・表示の設定・色を持ち運べます（Android 版は、読み込みだけできます）。'));
   const wd = el('input', { type: 'checkbox' });
-  c.append(el('label', { class: 'ck' }, wd, el('span', {}, '過去のマッピングと集計も入れる')));
+  c.append(el('label', { class: 'ck' }, wd, el('span', {}, '過去のキー配置と集計も入れる')));
   c.append(el('div', { class: 'brow' }, btn('設定を書き出す…', () => doExport(wd.checked)), btn('設定を読み込む…', () => pickImport())));
   const bk = hub.backupInfo();
   const rb = btn('読み込む前に戻す', () => {
@@ -1168,7 +1169,7 @@ function tabAbout(c) {
   c.append(note('設定は、このブラウザの中に保存します（ほかの PC やブラウザとは分かれます）。'));
   c.append(sec('困ったとき'));
   c.append(el('div', { class: 'brow' }, btn('使い方をもう一度見る', () => showGuide()), btn('つなぎ方を確かめる', () => showConnectHelp()), btn('診断情報をコピー', () => copyDiag())));
-  c.append(note('うまく動かないときは「診断情報をコピー」を押して、知らせるときに貼ってください（別名称やキーの割り当ては入りません）。'));
+  c.append(note('うまく動かないときは「診断情報をコピー」を押して、知らせるときに貼ってください（別名称やキー配置は入りません）。'));
   c.append(el('a', { class: 'link', href: MANUAL_URL, target: '_blank', rel: 'noopener' }, '説明書（ブラウザ版）を開く'));
   c.append(sec('ライセンス'));
   c.append(el('div', { class: 'v pre' }, 'GBC24 Viewer（PC 版 Viewer/Source をブラウザ用に移植したもの）：CC BY-NC-SA 4.0（GBC24 のリポジトリと同じ）\nNoto Sans JP（使う字だけに絞ったもの）：SIL Open Font License 1.1'));
@@ -1185,7 +1186,7 @@ function doExport(withData) {
   toast('書き出しました：' + name);
 }
 
-/** 診断情報 (ブラウザ・接続・ファーム・読み取り・最近のエラー)。別名称や割り当ては入れない */
+/** 診断情報 (ブラウザ・接続・ファーム・読み取り・最近のエラー)。別名称やキー配置は入れない */
 function diagText() {
   const m = hub.model;
   const z = (n) => String(n).padStart(2, '0');
@@ -1194,7 +1195,7 @@ function diagText() {
     '接続の状態：' + m.link + (hub.demo ? '（デモ）' : '') + '・許可した GBC24：' + hub.deviceCount + ' 台' + (hub.deviceCount > 1 ? '（' + (hub.devIndex + 1) + ' 台目を表示）' : '')];
   if (m.info.valid) L.push('ファーム：' + (m.isVial ? 'Vial' : 'QMK') + '・' + (m.info.mcu === 1 ? 'RP2040' : 'ATmega32U4') + '・' + (m.info.pointing === P.PT_TRACKBALL ? 'トラックボール' : 'ジョイスティック')
     + '・20' + z(m.info.year) + '-' + z(m.info.month) + '-' + z(m.info.day) + '・取り決め 版 ' + m.info.version);
-  L.push('割り当て：' + (m.keymapValid ? 'レイヤー ' + m.layerCount + '・タップダンス ' + m.tdCount + '・マクロ ' + m.macroCount : 'まだ読んでいません'));
+  L.push('キー配置：' + (m.keymapValid ? 'レイヤー ' + m.layerCount + '・タップダンス ' + m.tdCount + '・マクロ ' + m.macroCount : 'まだ読んでいません'));
   L.push('読み取り：毎秒 ' + Math.round(m.pollHz) + ' 回（頻度の設定 ' + ['高', '中', '低'][hub.readRate] + '）・ページ：' + document.visibilityState + (pipWin ? '・小窓を表示中' : ''));
   L.push('最近のエラー：' + (hub.errors.length ? '' : 'なし'));
   for (const e of hub.errors.slice(-10)) L.push('  ' + e);
@@ -1223,7 +1224,7 @@ function pickImport() {
           if (r.hidden) lines.push('隠したキー');
           if (r.layers) lines.push('レイヤーの名前');
           if (r.view) lines.push('表示の設定・色');
-          if (r.data) lines.push('過去のマッピングと集計');
+          if (r.data) lines.push('過去のキー配置と集計');
           lines.push('読み込む前の設定は、「このページについて」の「読み込む前に戻す」で戻せます。');
           dialog('読み込みました', lines.map((x) => p(x)));
         });
@@ -1231,7 +1232,7 @@ function pickImport() {
       { text: 'やめる' },
       { text: '読み込む', main: true, act: () => {
         if (!info.hasData) { run(false); return; }
-        setTimeout(() => dialog('過去のマッピングと集計', [p('このファイルには過去のマッピングと集計も入っています。過去のマッピングと集計も読み込みますか？（今のものと置き換えます）')],
+        setTimeout(() => dialog('過去のキー配置と集計', [p('このファイルには過去のキー配置と集計も入っています。過去のキー配置と集計も読み込みますか？（今のものと置き換えます）')],
           [{ text: 'いいえ', act: () => { run(false); } }, { text: 'はい', main: true, act: () => { run(true); } }]), 0);
       } },
     ]);
@@ -1339,7 +1340,7 @@ function showGuide() {
     el('li', {}, 'キーを押すと、画面の同じ場所のキーがオレンジに光ります。画面のキーをクリック（タップ）すると吹き出しが出て、詳しい情報を見たり、別名称を付けたり、キーを隠したりできます。'),
     el('li', {}, '右クリック（タッチは長押し）か、右上の「⋮」でメニューが出ます。設定は右上の歯車からです。'),
     el('li', {}, 'クリスタと一緒に使うときは、ヘッダーの小窓のボタンを押します。ほかのアプリより手前に出る小さな窓で出ます（EXE の配信モードに当たります）。'),
-    el('li', {}, '割り当てを探すときは Ctrl+F（または虫めがねのボタン）。小窓では、設定の「小窓の表示」で入力の履歴も出せます。'),
+    el('li', {}, 'キーを探すときは Ctrl+F（または虫めがねのボタン）。小窓では、設定の「小窓の表示」で入力の履歴も出せます。'),
     el('li', {}, 'PC 版の GBC24 Viewer の別名称を使いたいときは、PC 版で書き出した設定を、設定の「このページについて」→「設定を読み込む…」から読み込めます。'));
   const done = () => { if (!hub.guideShown) { hub.guideShown = true; hub.save(); } };
   const man = el('a', { class: 'link', href: MANUAL_URL, target: '_blank', rel: 'noopener' }, '詳しい使い方は、説明書（ブラウザ版）を開く');
@@ -1374,7 +1375,7 @@ async function main() {
   window.gbc24 = { hub, board, get pip() { return pipView; } }; // 調べもの用 (開発者ツールから見る)
   board.onHelp = () => { if (hub.model.link === Link.NO_WEBHID) showNoWebHid(); else pickDevice(); };
   hub.addListener(refresh);
-  // 割り当てを読んだら、前の記録と違えば自動で記録する。帯の中身も新しくする (読み取りのたびには直さない)
+  // キー配置を読んだら、前の記録と違えば自動で記録する。帯の中身も新しくする (読み取りのたびには直さない)
   let bandT = 0;
   hub.addListener(() => {
     hub.recAuto(hub.model, allBits());
