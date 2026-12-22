@@ -329,9 +329,17 @@ const tmpQ = T ? new T.Quaternion() : null, tmpE = T ? new T.Euler() : null, tmp
 const cPress = T ? new T.Color(C_PRESS).convertSRGBToLinear() : null, cTurn = T ? new T.Color(C_TURN).convertSRGBToLinear() : null;
 const BLACK = T ? new T.Color(0, 0, 0) : null;
 
+/** 光らせる。元の色を暗くしてから光る色を出すので、白やうすい色の部品でも、黒い部品と同じ色に見える */
 function glow(mesh, color, k) {
   if (!mesh) return;
   mesh.material.emissive.copy(BLACK).lerp(color, k);
+  const ud = mesh.userData, mt = mesh.material, c = mt.color, t = Math.min(1, k / 0.6);
+  // 光っている間に色を選び直したら、新しい色を元の色にする
+  if (!ud.glowBase) { ud.glowBase = c.clone(); ud.glowSet = c.clone(); ud.glowR0 = ud.glowR = mt.roughness; }
+  else { if (!c.equals(ud.glowSet)) ud.glowBase.copy(c); if (mt.roughness !== ud.glowR) ud.glowR0 = mt.roughness; }
+  c.copy(ud.glowBase).lerp(BLACK, t);
+  ud.glowSet.copy(c);
+  if (mt.roughness !== undefined) mt.roughness = ud.glowR = ud.glowR0 + (1 - ud.glowR0) * t; // 照り返しで色がうすくならないようにする
 }
 
 /** 色そのものを押した色に寄せる (明るい色の部品は emissive では目立たないため) */
