@@ -219,10 +219,10 @@ class Poller {
   }
 }
 
-/** 対応していないファームや新しすぎるファーム: 抜き差しされるまで待つ */
+/** 対応していないファームや新しすぎるファーム: 抜き差しされるか、別の GBC24 を選ばれるまで待つ */
 async function waitWhile(l) {
   setLink(l);
-  while (!hub.demo && !hub.manualOff) {
+  while (!hub.demo && !hub.manualOff && !hub.reqReopen) {
     await waitMs(1000);
     if (!(await viaCmd(q(0x01)))) break;
   }

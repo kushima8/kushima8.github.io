@@ -79,6 +79,7 @@ let dlgClose = null;
 /** buttons: [{ text, main, danger, act: () => false で閉じない }] */
 function dialog(title, body, buttons = [{ text: '閉じる', main: true }], onClose, wide = false) {
   if (dlg.open) dlg.close();
+  dlgDone(); // 前の窓の後始末 (close の知らせは次の窓を開いたあとに届くので、ここで済ませる)
   closeBubble(true);
   dlg.classList.toggle('wide', wide);
   $('#dlgTitle').textContent = title;
@@ -95,7 +96,8 @@ function dialog(title, body, buttons = [{ text: '閉じる', main: true }], onCl
   dlg.showModal();
   b.scrollTop = 0;
 }
-dlg.addEventListener('close', () => { const f = dlgClose; dlgClose = null; if (f) f(); });
+function dlgDone() { const f = dlgClose; dlgClose = null; if (f) f(); }
+dlg.addEventListener('close', () => { if (!dlg.open) dlgDone(); }); // 開いていれば、前の窓の遅れた知らせなので何もしない
 const sec = (t) => el('div', { class: 'sec' }, t);
 const note = (t) => el('div', { class: 'note' }, t);
 const p = (t) => el('p', {}, t);
@@ -579,7 +581,13 @@ function macroWords(m, idx) {
       if (act >= 1 && act <= 3 && i < m.macroLen) {
         const kc = b8[i++];
         out.push(Lb.keyText(kc) + (act === 1 ? ' を押す' : act === 2 ? ' を押したままにする' : ' を離す'));
-      } else if (act === 4 && i + 1 < m.macroLen) {
+      } else if (act === 4 && !m.isVial) { // QMK 版: 待つ時間は数字と「|」(例 100|)
+        let num = '';
+        while (i < m.macroLen && b8[i] >= 0x30 && b8[i] <= 0x39 && num.length < 4) num += String.fromCharCode(b8[i++]);
+        if (i >= m.macroLen || b8[i] !== 0x7C) break;
+        i++;
+        out.push((Number(num) / 1000).toFixed(2) + ' 秒待つ');
+      } else if (act === 4 && i + 1 < m.macroLen) { // Vial 版: 2 バイト
         const ms = (b8[i] - 1) + (b8[i + 1] - 1) * 255;
         i += 2;
         out.push((ms / 1000).toFixed(2) + ' 秒待つ');
@@ -1320,7 +1328,7 @@ function showConnectHelp() {
 
 function showNoWebHid() {
   dialog('このブラウザではつなげません', [
-    p('GBC24 とつなぐには、ブラウザの WebHID という機能を使います。今は PC（Windows・Mac・Linux・Chromebook）の Chrome か Edge だけが対応しています。'),
+    p('GBC24 とつなぐには、ブラウザの WebHID という機能を使います。今は PC（Windows・macOS・Linux・Chromebook）の Chrome か Edge だけが対応しています。'),
     p('このブラウザでも、右上の「⋮」→「デモ表示」で見た目は確かめられます。'),
   ]);
 }

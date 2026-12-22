@@ -428,7 +428,7 @@ function frame() {
     const len = Math.hypot(live.tbDx, live.tbDy);
     const size = st.tbs === '34' ? '34' : '25';
     rig.arrow.position.set(G.meta.tb[0], rig.tbTop(size) + 4, -G.meta.tb[1]);
-    rig.arrow.setDirection(tmpV.set(live.tbDx / len, 0, live.tbDy / len));
+    rig.arrow.setDirection(tmpV.set(-live.tbDx / len, 0, live.tbDy / len)); // カーソルと同じ向き (横はセンサーの値と逆)
     rig.arrow.setColor(s.tbScroll ? C_SCROLL : C_TURN); // スクロール中は色を変える
     live.tbDx *= 0.5; live.tbDy *= 0.5;
   }

@@ -38,8 +38,7 @@ function readStore() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'
 function writeStore(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* 保存できないブラウザ */ } }
 
 const cps = (s) => [...s];
-const isEmojiCp = (cp) => (cp >= 0x1F000 && cp <= 0x1FAFF) || cp === 0xFE0F || cp === 0x200D || cp === 0x20E3 || (cp >= 0x1F1E6 && cp <= 0x1F1FF)
-  || (cp >= 0x2600 && cp <= 0x26FF && /\p{So}/u.test(String.fromCodePoint(cp)) && cp !== 0x2605 && cp !== 0x2606);
+const isEmojiCp = (cp) => (cp >= 0x1F000 && cp <= 0x1FAFF) || cp === 0xFE0F || cp === 0x200D || cp === 0x20E3 || (cp >= 0x1F1E6 && cp <= 0x1F1FF);
 
 /** 使えない理由 (使えるときは null) */
 export function badChar(cp) {
@@ -54,8 +53,8 @@ export function badChar(cp) {
   return null;
 }
 
-/** 別名称を直す: 使えない文字を除き、8 文字・2 行まで。{ text, why } */
-export function cleanAlias(s) {
+/** 別名称を直す: 使えない文字を除き、max 文字 (別名称は 8 文字)・2 行まで。{ text, why } */
+export function cleanAlias(s, max = 8) {
   let out = '', count = 0, lines = 1, why = null;
   for (const ch of cps(s || '')) {
     const cp = ch.codePointAt(0);
@@ -66,7 +65,7 @@ export function cleanAlias(s) {
     }
     const b = badChar(cp);
     if (b) { why = b; continue; }
-    if (count >= 8) { why = '8 文字までです'; continue; }
+    if (count >= max) { why = max + ' 文字までです'; continue; }
     out += ch; count++;
   }
   const t = out.split('\n').map((p) => p.trim()).filter((p) => p !== '').join('\n');
@@ -77,7 +76,7 @@ export const countChars = (s) => cps(s).filter((c) => c !== '\n' && c !== '\r').
 
 /** 名前を直す: 使えない文字を除き、max 文字まで。改行は使わない */
 export function cleanName(s, max) {
-  const r = cleanAlias((s || '').replace(/\n/g, ' ')).text;
+  const r = cleanAlias((s || '').replace(/\n/g, ' '), max).text;
   return cps(r).filter((c) => c !== '\n').slice(0, max).join('').trim();
 }
 

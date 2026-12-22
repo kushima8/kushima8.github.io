@@ -719,11 +719,17 @@ export class ViewerView {
         const p = k.lastIndexOf('+');
         if (p >= 0) {
           let ab = '', s0 = 0, q;
-          while ((q = k.indexOf('+', s0)) >= 0 && q <= p) { ab += k.charAt(s0); s0 = q + 1; }
+          while ((q = k.indexOf('+', s0)) >= 0 && q <= p) {
+            if (/^右(Ctrl|Shift|Alt|GUI)$/.test(k.substring(s0, q))) { if (!ab) ab = '右'; s0++; } // 右側の修飾キーは「右CSAG」(「右」は初めの 1 回だけ)
+            ab += k.charAt(s0); s0 = q + 1;
+          }
           k = ab + '+' + k.substring(p + 1);
         }
-        while (k.length > 1 && T.em(k + '…', true) * 1.08 * ks > inner) k = k.substring(0, k.length - 1);
-        if (T.em(k, true) * 1.08 * ks > inner) k += '…';
+        if (T.em(k, true) * 1.08 * ks > inner) { // まだ入らなければ、末尾を「…」にする
+          const cs = [...k];
+          while (cs.length > 1 && T.em(cs.join('') + '…', true) * 1.08 * ks > inner) cs.pop();
+          k = cs.join('') + '…';
+        }
       }
       g.save();
       g.beginPath(); g.rect(r.l, r.t, r.w, r.h); g.clip();
@@ -855,7 +861,7 @@ export class ViewerView {
 
     const td = this.tdNow(m, live, now);
     if (this.histOn()) this.collectHistory(m, live, now, view, hide, newDir);
-    else this.hist = [];
+    else { this.hist = []; this.histTurn = 0; } // 出していない間に回した分は、あとで出さない
     this.parts = [];
     this.paintTabs(L, m, live, view, hide);
     this.paintPlate(L);
@@ -1081,7 +1087,7 @@ export class ViewerView {
 
   collectHistory(m, live, now, layer, hide, newDir) {
     const st = m.st, hub = this.hub;
-    if (!live) { this.histPrevDown.fill(0); return; }
+    if (!live) { this.histPrevDown.fill(0); this.histTurn = 0; return; }
     const codeAt = (r, c) => {
       if (!m.keymapValid) return 0;
       let l = Math.min(layer, m.layerCount - 1);

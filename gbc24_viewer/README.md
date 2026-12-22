@@ -4,7 +4,7 @@ GBC24 の入力を、ブラウザで表示するビューアーです。PC 版�
 
 - 公開先：https://kushima8.github.io/gbc24_viewer/
 - 説明書：https://kushima8.github.io/gbc24_viewer_manual.html
-- 対応：PC（Windows・Mac・Linux・Chromebook）の Chrome と Edge（WebHID が使えるブラウザ）
+- 対応：PC（Windows・macOS・Linux・Chromebook）の Chrome と Edge（WebHID が使えるブラウザ）
 - 小窓（Document Picture-in-Picture）：Chrome・Edge 116 以降。常に手前に出る窓で表示します
 
 ## できること
