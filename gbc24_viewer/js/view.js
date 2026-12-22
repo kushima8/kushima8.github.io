@@ -285,8 +285,9 @@ export class ViewerView {
 
   /** フリック入力の行キー (User 0〜11) なら何番目か。対応していないファームや、ほかのキーなら -1 */
   flickIndex(m, kc) {
-    if (!m.info.valid || !m.info.flick || kc < Lb.FLICK_FIRST || kc >= Lb.FLICK_FIRST + Lb.FLICK_COUNT) return -1;
-    return kc - Lb.FLICK_FIRST;
+    if (!m.info.valid || !m.info.flick) return -1;
+    const i = kc - (kc < Lb.FLICK_FIRST ? Lb.FLICK_FIRST_VIAL : Lb.FLICK_FIRST);     // Vial 版は Flick Aa の後ろの 12 個
+    return i >= 0 && i < Lb.FLICK_COUNT ? i : -1;
   }
 
   labelOfCode(m, kc) {
