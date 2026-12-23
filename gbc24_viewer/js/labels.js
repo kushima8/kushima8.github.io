@@ -6,8 +6,8 @@ export const NORMAL = 0, NONE = 1, TRANS = 2;
 
 /** キーの上の文字。top = 上に小さく (修飾キー)、main = 大きく、sub = 下に小さく。
  *  line = main を 1 行で書くときの名前 (キーの上では 2 行に分ける・「L1」と縮めるものだけ。空なら main をつなげる) */
-export function newLbl() { return { top: [], main: [], sub: [], line: '', kind: NORMAL, td: false, alias: false, flick: null, flickDir: 0 }; }
-export function copyLbl(l) { return { top: [...l.top], main: [...l.main], sub: [...l.sub], line: l.line, kind: l.kind, td: l.td, alias: l.alias, flick: l.flick, flickDir: l.flickDir }; }
+export function newLbl() { return { top: [], main: [], sub: [], line: '', kind: NORMAL, td: false, alias: false, flick: null, flickSel: -1, flickDir: 0 }; }
+export function copyLbl(l) { return { top: [...l.top], main: [...l.main], sub: [...l.sub], line: l.line, kind: l.kind, td: l.td, alias: l.alias, flick: l.flick, flickSel: l.flickSel, flickDir: l.flickDir }; }
 
 /** 記号キーを JIS の刻印で出す */
 export const opts = { jis: false };
@@ -59,19 +59,24 @@ const FLICK_CHAR = [
 /** フリック入力の行キーの名前 (i = 0〜11、alpha = 英字か) */
 export function flickRowName(i, alpha) { return FLICK_ROW[alpha ? 1 : 0][i]; }
 
-/** フリック入力の行キーに書く形。
- *  押していない間 (dir = -1) は、倒さない・左・上・右・下の 5 文字を flick に入れる (キーの中央と四方に書く)。英字は大文字で書く。
- *  押している間 (dir = 0 倒していない / 1 上 / 2 右 / 3 下 / 4 左) は、いま選んでいる文字だけを大きく書き、倒している方向を flickDir に入れる (その側に三角を描く)。
- *  文字がない方向に倒しているときは、選んでいる文字がないので、押していない間と同じ 5 文字にする */
+export const FLICK_NOSEL = 5;
+
+/** フリック入力の行キーに書く形。倒さない・左・上・右・下の 5 文字を flick に入れる (キーの中央と四方に書く)。英字は大文字で書く。
+ *  押している間 (dir = 0 倒していない / 1 上 / 2 右 / 3 下 / 4 左) は、いま選んでいる文字が何番目かを flickSel に入れ (その文字だけを大きく濃く書く)、
+ *  倒している方向を flickDir に入れる (その側に三角を描く)。文字がない方向に倒しているときは FLICK_NOSEL (どれも大きくしない。三角も出さない)。
+ *  押していない間 (dir = -1) は、flickSel は -1 */
 export function flickLabel(i, alpha, dir) {
   const l = newLbl();
   const row = flickRowName(i, alpha);
   const chars = FLICK_CHAR[alpha ? 1 : 0][i];
   if (!chars) { one(l, row, null); return l; }                 // ゛゜小 / a⇔A
-  const ch = dir > 0 ? chars[(dir & 3) + 1] : dir === 0 ? chars[0] : '';              // ファームと同じ並べ替え (上 2 / 右 3 / 下 4 / 左 1)
-  if (ch) { one(l, ch, null); l.flickDir = dir; return l; }
-  one(l, chars[0], null);
+  const n = dir > 0 ? (dir & 3) + 1 : 0;                       // ファームと同じ並べ替え (上 2 / 右 3 / 下 4 / 左 1)
+  one(l, chars[n] || chars[0], null);
   l.flick = chars;
+  if (dir >= 0) {
+    l.flickSel = chars[n] ? n : FLICK_NOSEL;
+    l.flickDir = chars[n] ? dir : 0;
+  }
   return l;
 }
 

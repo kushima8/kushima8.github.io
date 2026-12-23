@@ -102,6 +102,7 @@ export class ViewerView {
     this.keyGap = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
     this.prevRaw = new Array(ROWS).fill(0);
     this.dirLit = new Array(5).fill(0); this.prevDirs = 0;
+    this.flickLast = { key: 0, dir: 0 };                  // フリック入力: 最後に対象だった行キー + 1 と、そのとき倒していた方向
     this.animInit = false; this.lastCw = 0; this.lastCcw = 0;
     this.needle = 0; this.shown = 0; this.runStart = 0; this.lastTurn = 0; this.turnCount = 0; this.turnSide = 0;
     this.lastTbX = 0; this.lastTbY = 0; this.flowX = 0; this.flowY = 0; this.lastRoll = -1e9;
@@ -295,12 +296,23 @@ export class ViewerView {
   labelOfCode(m, kc) {
     const f = this.flickIndex(m, kc);
     if (f >= 0) {
-      // 押している間は、別名称があっても、いま選んでいる文字を出す (゛゜小 は倒さないので名前のまま)
+      // 押している間は、別名称があっても 5 文字を出し、いま選んでいる文字を強調する (゛゜小 は倒さないので名前のまま)
       const st = m.st, held = st.flickKey === f + 1 && f !== Lb.FLICK_MARK;
       const l = Lb.flickLabel(f, st.flickAlpha, held ? st.flickDir : -1);
       return held ? l : this.withAlias(kc, l);
     }
     return this.withAlias(kc, Lb.keyLabel(kc, tdOf(m, kc)));
+  }
+
+  /** 光っている行キーの見え方を決める (down = 今も押している)。フリックの対象は、最後に押した行キー 1 つだけ (st.flickKey)。
+   *  押したままでも、もうフリックの対象ではない行キーは枠だけにする (k.weak)。離したあと光が残っている間は、最後に選んでいた文字のまま */
+  flickLook(m, kc, l, k, down) {
+    const f = this.flickIndex(m, kc);
+    if (f < 0 || f === Lb.FLICK_MARK) return l;
+    if (m.st.flickKey === f + 1) return down || k.lit ? l : this.withAlias(kc, Lb.flickLabel(f, m.st.flickAlpha, -1));   // 同じ行キーをほかにも置いているとき、押した方だけ
+    if (!k.lit) return l;
+    if (down) { k.weak = !k.hide; return l; }
+    return l.flick ? Lb.flickLabel(f, m.st.flickAlpha, this.flickLast.key === f + 1 ? this.flickLast.dir : 0) : l;
   }
 
   /** 表示するレイヤーでのラベル。透過なら下のレイヤーで効く割り当てを under に入れる */
@@ -346,6 +358,7 @@ export class ViewerView {
     const r = R4(L.X(x) + gp, L.Y(y) + gp, L.X(x) + w * u - gp, L.Y(y) + h * u - gp);
     const rad = 0.12 * u, bw = 0.03 * u;
     let a = k.alpha;
+    if (k.weak) k = { ...k, lit: false };                  // 押しているが、もうフリックの対象ではない行キー: 面は光らせず、枠だけ
     if (l.kind === Lb.NONE && !k.lit) {
       this.fillRound(r, rad, withA(C_NONE, a));
       this.strokeRound(r, rad, withA(C_EDGE, a), bw, true);
@@ -354,6 +367,7 @@ export class ViewerView {
       this.fillRound(r, rad, withA(face, a));
       this.strokeRound(r, rad, withA(k.lit ? C_ACC : C_EDGE, a), bw, l.kind === Lb.TRANS && !k.lit && !k.hide);
     }
+    if (k.weak) this.strokeRound(r, rad, withA(C_ACC, a), 0.045 * u, false);
     if (k.blink) this.strokeRound(r, rad, C_ACC2, 0.07 * u, false);
     if (k.hide) return;
     if (l.flickDir > 0) this.flickMark(r, rad, l.flickDir, a);
@@ -367,14 +381,15 @@ export class ViewerView {
     const tc = k.lit ? C_ON : (k.dim ? C_DIM : C_TEXT);
     if (k.faint) a *= 0.45;
     if (l.flick) {
-      // フリック入力の行キー: 中央に「倒さない」の文字、左・上・右・下の端に、その方向へ倒したときの文字
-      const c = l.flick, big = 0.28 * u, small = 0.20 * u, off = 0.15 * u;
-      const sc = withA(k.lit ? C_ON : C_DIM, a);
-      T.draw(g, c[0], r.cx, r.cy, big, withA(tc, a), true, 1);
-      T.draw(g, c[1], r.l + off, r.cy, small, sc, true, 1);
-      T.draw(g, c[2], r.cx, r.t + off, small, sc, true, 1);
-      T.draw(g, c[3], r.r - off, r.cy, small, sc, true, 1);
-      T.draw(g, c[4], r.cx, r.b - off, small, sc, true, 1);
+      // フリック入力の行キー: 中央に「倒さない」の文字、左・上・右・下の端に、その方向へ倒したときの文字。
+      // 押している間は、選んでいる文字を大きく濃く、ほかを薄くする (文字の場所は変えない)
+      const off = 0.15 * u, s = l.flickSel;
+      const at = [[r.cx, r.cy], [r.l + off, r.cy], [r.cx, r.t + off], [r.r - off, r.cy], [r.cx, r.b - off]];
+      const sub = s < 0 ? withA(k.lit ? C_ON : C_DIM, a) : withA(k.lit ? C_ON : C_TEXT, a * 0.55);
+      for (let i = 0; i < 5; i++) {
+        const on = i === (s < 0 ? 0 : s);
+        T.draw(g, l.flick[i], ...at[i], (s < 0 ? (i ? 0.20 : 0.28) : on ? (i ? 0.27 : 0.32) : (i ? 0.20 : 0.24)) * u, on ? withA(tc, a) : sub, true, 1);
+      }
     } else if (l.kind === Lb.TRANS) {
       if (under) T.label(g, under, fx, fy, fw, fh, KMAX * u, withA(k.lit ? C_ON : C_DIM, a * (k.lit ? 1 : 0.7)));
     } else if (l.kind === Lb.NONE) {
@@ -812,6 +827,7 @@ export class ViewerView {
         this.keyLit[r][c] = now;
       }
     }
+    if (live && st.flickKey) { this.flickLast.key = st.flickKey; this.flickLast.dir = st.flickDir; }
     let newDir;
     {
       let dirs = 0;
@@ -886,6 +902,7 @@ export class ViewerView {
       kl.hide = hide || (kh && (this.overlay || !hub.showHiddenNormal));
       kl.faint = !kl.hide && kh;
       if (statSum && statSum[hidBit(k.r, k.c)]) kl.heat = statSum[hidBit(k.r, k.c)] / statMax;
+      if (m.keymapValid) l = this.flickLook(m, m.keymap[Math.min(view, m.layerCount - 1)][k.r][k.c], l, kl, live && (st.matrix[k.r] & (1 << k.c)) !== 0);
       this.drawKey(L, k.x, k.y, k.w, k.h, l, lu[1], kl);
       this.parts.push({ r: R4(L.X(k.x), L.Y(k.y), L.X(k.x + k.w), L.Y(k.y + k.h)), row: k.r, col: k.c, enc: -1 });
     }
