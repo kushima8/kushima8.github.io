@@ -114,25 +114,35 @@ async function disconnect() {
 const rowOf = (id) => document.getElementById(id);
 // .row は display:flex なので、hidden 属性では消えない。style で出し入れする
 const showRow = (id, on) => { rowOf(id).style.display = on ? '' : 'none'; };
-let unitHook = false;
 function unitButtons() { return [...rowOf('units').querySelectorAll('button')]; }
 let livePointing = -1;
+
+/**
+ * #live で開いたときは、入力を映すのに使わないものを出さない。
+ * 残すのは、ノブ (外すは選べない)・入力・色の行だけ。つなぐ前、つないでいる間、切ったあとで同じ画面になる。
+ * 操作部の行は、トラックボールをつないでいる間だけ出す (setPointing)
+ */
+function liveScreen() {
+  const st = G.state;
+  ['shots', 'opts', 'units'].forEach((id) => showRow(id, false)); // 視点・表示・操作部の行
+  st.parts = false;            // 番号と名前、右側の説明一覧
+  rowOf('note').hidden = true; // 3D の下の説明文
+  [...rowOf('knobs').querySelectorAll('button')].forEach((b) => { if (b.textContent === '外す') b.hidden = true; });
+  unitButtons().forEach((b) => { if (b.textContent === 'ジョイスティック') b.hidden = true; });
+  // 下の注意書きは、最後の 1 行 (アクセス計測のお知らせ) だけ残す
+  const foot = document.querySelector('.foot');
+  if (foot) foot.textContent = foot.lastChild.textContent;
+  document.documentElement.classList.remove('live'); // 読み込み中だけ隠すための印 (gbc24_3d_viewer.html)
+  G.apply();
+}
 
 function enterLive() {
   const st = G.state;
   Object.assign(st, { parts: false, sw: true, caps: true, palm: false, kit: false, deliv: false, dim: false, cmp: false });
-  showRow('shots', false);
-  showRow('opts', false);
-  unitButtons().forEach((b) => { if (b.textContent === 'ジョイスティック') b.hidden = true; });
   showRow('units', false); // 種類が分かるまで隠す
-  if (!unitHook) { // 25mm / 34mm を選んだときの説明文は、つないでいる間は出さない
-    unitHook = true;
-    unitButtons().forEach((b) => b.addEventListener('click', () => { if (live.on) G.say(''); }));
-  }
   livePointing = -1;
   G.free();
   G.apply();
-  G.say('');
 }
 
 function setPointing(pt) {
@@ -142,17 +152,12 @@ function setPointing(pt) {
   G.state.tb = tb;
   showRow('units', tb);
   G.apply();
-  G.say('');
 }
 
 function leaveLive() {
-  showRow('shots', true);
-  showRow('opts', true);
-  showRow('units', true);
-  unitButtons().forEach((b) => { b.hidden = false; });
+  showRow('units', false);
   livePointing = -1;
   G.apply();
-  G.say(G.baseNote());
 }
 
 // ============================================================ パネル（入力の行）
@@ -462,7 +467,7 @@ function resetPose() {
 }
 
 // 裏機能：URL の最後に #live を付けて開いたときだけ「入力」の行を出す
-if (location.hash === '#live' && buildRow()) G.onFrame = frame;
+if (location.hash === '#live' && buildRow()) { liveScreen(); G.onFrame = frame; }
 
 // 動作確認用：#livetest で開くと、window.gbc3dFeed(state, cfg) で入力を流し込める
 if (G && location.hash === '#livetest') {
@@ -477,5 +482,6 @@ if (G && location.hash === '#livetest') {
     if (s.tb) { live.tbDx += s.tb[0]; live.tbDy += s.tb[1]; live.tbAt = t; }
   };
   window.gbc3dStop = () => { live.on = false; leaveLive(); resetPose(); };
+  liveScreen();
   G.onFrame = frame;
 }
