@@ -14,6 +14,7 @@ const C_SCROLL = 0x3DBE6E;  // トラックボールでスクロールしてい�
 const KEY_DEPTH = 3.0;      // キーが沈む深さ (mm)
 const PUSH_DEPTH = 1.2;     // スティック・ダイヤルの押し込みで沈む深さ (mm)
 const STICK_MAX = 18 * Math.PI / 180; // スティックをいっぱいに倒したときの傾き
+const BALL_Y = 9.43, BALL_R = 13.35;  // スティックの根元の丸い部分 (球の一部) の、中心の高さと半径 (mm)。中心を支点にして傾ける
 const DIAL_STEP = 15 * Math.PI / 180; // ダイヤル 1 クリックで回る角度（Viewer の針と同じ）
 const MIN_LIT = 90;         // 短く押しても、これだけの間は押した表示を残す (ms)
 const PITCH = 19.05;        // キーの間隔 (mm)
@@ -244,6 +245,79 @@ function replaceMesh(tag, old, parts) {
   parts.forEach((m) => G.scene.add(m));
 }
 
+/**
+ * スティックの根元の丸い部分を、同じ球のまま下へ延ばす。
+ * 元の形は縁が短く、倒すと縁が持ち上がって、カバーの穴から中の部品が見えてしまう。
+ * 延ばした部分はカバーの下に隠れていて、倒したときだけ穴に出てくる。
+ * 同じ mesh に足すので、色・質感・光り方は元の丸い部分と同じになる
+ */
+function extendBall(mesh, cx, cz) {
+  const g = mesh.geometry, pos = g.getAttribute('position'), n = pos.count;
+  // 色と質感は、丸い部分のいちばん外側の頂点から写す
+  let edge = 0, er = 0;
+  for (let i = 0; i < n; i++) {
+    if (pos.getY(i) > BALL_Y + BALL_R) continue;
+    const d = Math.hypot(pos.getX(i) - cx, pos.getZ(i) - cz);
+    if (d > er) { er = d; edge = i; }
+  }
+  const SEG = 96, RING = 12, A0 = 44 * Math.PI / 180, A1 = 78 * Math.PI / 180; // 真上から測った角度。元の縁は約 49°
+  const R = BALL_R - 0.03; // 重なる所は、元の面のすぐ下に入れる
+  const p = [], nm = [], ix = [];
+  for (let j = 0; j <= RING; j++) {
+    const a = A0 + (A1 - A0) * j / RING, sa = Math.sin(a), ca = Math.cos(a);
+    for (let i = 0; i < SEG; i++) {
+      const b = i / SEG * Math.PI * 2, x = sa * Math.cos(b), z = sa * Math.sin(b);
+      p.push(cx + x * R, BALL_Y + ca * R, cz + z * R); nm.push(x, ca, z);
+      if (j < RING) {
+        const v = n + j * SEG + i, w = n + j * SEG + (i + 1) % SEG;
+        ix.push(v, w, v + SEG, w, w + SEG, v + SEG);
+      }
+    }
+  }
+  const m = p.length / 3, geo = new T.BufferGeometry();
+  for (const name of Object.keys(g.attributes)) {
+    const at = g.getAttribute(name), k = at.itemSize, out = new Float32Array((n + m) * k);
+    out.set(at.array.subarray(0, n * k));
+    if (name === 'position') out.set(p, n * k);
+    else if (name === 'normal') out.set(nm, n * k);
+    else for (let i = 0; i < m; i++) for (let c = 0; c < k; c++) out[(n + i) * k + c] = at.array[edge * k + c];
+    // 元の縁は、裏側の面と平均された向きで光って継ぎ目が線に見えるので、球の向きにそろえる
+    if (name === 'normal') for (let i = 0; i < n; i++) {
+      const x = pos.getX(i) - cx, y = pos.getY(i) - BALL_Y, z = pos.getZ(i) - cz, d = Math.hypot(x, y, z);
+      if (Math.abs(d - BALL_R) < 0.03 && Math.hypot(x, z) > 7) { out[i * 3] = x / d; out[i * 3 + 1] = y / d; out[i * 3 + 2] = z / d; }
+    }
+    geo.setAttribute(name, new T.BufferAttribute(out, k));
+  }
+  const old = g.getIndex().array, idx = new Uint32Array(old.length + ix.length);
+  idx.set(old); idx.set(ix, old.length);
+  geo.setIndex(new T.BufferAttribute(idx, 1));
+  mesh.geometry = geo;
+  g.dispose();
+}
+
+/**
+ * カバーの穴の縁と、スティックの丸い部分のすき間 (約 0.6mm) をふさぐ内壁。
+ * 縁の裏からまっすぐ下ろす。下の端は、押し込んだときも丸い部分の中に入る。
+ * 材質はカバーと同じものを使うので、色を選び直すと一緒に変わる
+ */
+function addHoleWall(cover, cx, cz) {
+  const R = 9.7, TOP = 20.45, BOTTOM = 16.5, SEG = 96; // 穴の半径は 8.4、縁の裏の高さは 20.4
+  const p = [], nm = [], ix = [];
+  for (let i = 0; i < SEG; i++) {
+    const b = i / SEG * Math.PI * 2, x = Math.cos(b), z = Math.sin(b), v = i * 2, w = (i + 1) % SEG * 2;
+    p.push(cx + x * R, TOP, cz + z * R, cx + x * R, BOTTOM, cz + z * R);
+    nm.push(-x, 0, -z, -x, 0, -z);
+    ix.push(v, v + 1, w, w, v + 1, w + 1); // 内側が表
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3));
+  g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nm), 3));
+  g.setIndex(ix);
+  const m = new T.Mesh(g, cover.material);
+  m.name = 'joy_hole_wall'; m.receiveShadow = true;
+  G.scene.add(m); G.byTag.joy.push(m); // ジョイスティックのときだけ出る
+}
+
 function findMesh(name) { let r = null; G.scene.traverse((m) => { if (m.isMesh && m.name === name && !r) r = m; }); return r; }
 
 function buildRig() {
@@ -300,9 +374,9 @@ function buildRig() {
 
   // --- スティック：支点で傾ける
   const joy = findMesh('joystick');
-  joy.geometry.computeBoundingBox();
-  const jb = joy.geometry.boundingBox;
-  const joyPivot = new T.Vector3(G.meta.joy[0], jb.min.y + 4, -G.meta.joy[1]);
+  extendBall(joy, G.meta.joy[0], -G.meta.joy[1]);
+  addHoleWall(findMesh('joy_cover'), G.meta.joy[0], -G.meta.joy[1]);
+  const joyPivot = new T.Vector3(G.meta.joy[0], BALL_Y, -G.meta.joy[1]); // 丸い部分の中心。倒しても穴とのすき間が変わらない
 
   // --- トラックボール：転がした向きに矢印を出す
   const tbTop = (s) => G.meta.tbtop[s];
