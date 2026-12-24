@@ -28,7 +28,7 @@ const JP = [
   [0x7C00, '書き込み\nモード', 'Boot'], [0x7C01, '再起動', 'Reboot'], [0x7C03, '設定の消去', 'EEClr'],
 ];
 
-/** GBC24 独自のキー (QK_KB_0〜29)。「\n」はキーの上で 2 行に分ける所 (「 \n」は 1 行で書くときに空白を残す) */
+/** GBC24 独自のキー (QK_KB_0〜31)。「\n」はキーの上で 2 行に分ける所 (「 \n」は 1 行で書くときに空白を残す) */
 const CUSTOM = [
   ['ボール\n初期化', 'Ball Rst'], ['設定保存', 'Ball Save'], ['CPI +100', 'CPI+100'], ['CPI -100', 'CPI-100'],
   ['CPI +1000', 'CPI+1k'], ['CPI -1000', 'CPI-1k'], ['スクロール\n切替', 'Scrl TO'], ['押す間\nスクロール', 'Scrl MO'],
@@ -38,10 +38,11 @@ const CUSTOM = [
   ['マウス\n速度－', 'Joy Spd-'], ['デッド\nゾーン＋', 'Joy DZ+'], ['デッド\nゾーン－', 'Joy DZ-'], ['デッドゾーン\n初期化', 'Joy DZRst'],
   ['設定を表示', 'Config Show'], ['キャリブ\nレーション', 'Joy Calib'], ['斜め入力\n切替', 'Joy Diag'], ['斜め\nしきい値＋', 'Joy T+'],
   ['斜め\nしきい値－', 'Joy T-'], ['斜めしきい値\n初期化', 'Joy TRst'], ['かな⇔英字', 'Flick あa'],
+  ['トグル入力\n切替', 'Flick Tog'],
 ];
 
 // ---- フリック入力 (行キーは User 0〜11。ファームの flick_sym・flick_out と同じ並び)
-export const FLICK_FIRST = 0x7E40, FLICK_FIRST_VIAL = 0x7E1F, FLICK_COUNT = 12, FLICK_MARK = 9;
+export const FLICK_FIRST = 0x7E40, FLICK_FIRST_VIAL = 0x7E20, FLICK_FIRST_VIAL_OLD = 0x7E1F, FLICK_COUNT = 12, FLICK_MARK = 9;
 const FLICK_ROW = [
   ['あ', 'か', 'さ', 'た', 'な', 'は', 'ま', 'や', 'ら', '゛゜小', 'わ', '、。?!'],
   ['@-_/', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ', 'a⇔A', '\'":;', '.,?!'],

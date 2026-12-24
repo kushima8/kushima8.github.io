@@ -289,7 +289,8 @@ export class ViewerView {
   /** フリック入力の行キー (User 0〜11) なら何番目か。対応していないファームや、ほかのキーなら -1 */
   flickIndex(m, kc) {
     if (!m.info.valid || !m.info.flick) return -1;
-    const i = kc - (kc < Lb.FLICK_FIRST ? Lb.FLICK_FIRST_VIAL : Lb.FLICK_FIRST);     // Vial 版は Flick Aa の後ろの 12 個
+    // Vial 版は Flick Tog の後ろの 12 個 (トグル入力がない前のファームは Flick Aa の後ろの 12 個)
+    const i = kc - (kc >= Lb.FLICK_FIRST ? Lb.FLICK_FIRST : m.info.flickTog ? Lb.FLICK_FIRST_VIAL : Lb.FLICK_FIRST_VIAL_OLD);
     return i >= 0 && i < Lb.FLICK_COUNT ? i : -1;
   }
 

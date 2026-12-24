@@ -4,7 +4,7 @@ import { opts as labelOpts } from './labels.js';
 
 const KEY = 'gbc24viewer';
 export const DEFAULT_SET = '別名称なし';
-export const APP_VERSION = '1.3.1-web';
+export const APP_VERSION = '1.3.2-web';
 
 /** 色の初期設定 (PC 版の COL_DEF と同じ。名前は PC 版の ini のキー) */
 export const DEF_COLORS = {

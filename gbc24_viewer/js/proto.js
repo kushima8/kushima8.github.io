@@ -105,7 +105,7 @@ export function parseConfig(r) {
 }
 
 export function newInfo() {
-  return { valid: false, version: 0, pointing: 0, mcu: 0xFF, oled: false, tapDance: false, oneShot: false, aml: false, flick: false,
+  return { valid: false, version: 0, pointing: 0, mcu: 0xFF, oled: false, tapDance: false, oneShot: false, aml: false, flick: false, flickTog: false,
     year: 0, month: 0, day: 0, hour: 0, minute: 0,
     speedMin: 1, speedMax: 50, speedStep: 5, speedDefault: 15,
     dzMin: [6, 4, 2], dzMax: [90, 90, 90], dzDefault: [54, 24, 12], dzStep: 2,
@@ -125,6 +125,7 @@ export function parseInfo(r) {
   i.oneShot = (u8(r, 6) & 4) !== 0;
   i.aml = (u8(r, 6) & 8) !== 0;
   i.flick = (u8(r, 6) & 0x10) !== 0; // フリック入力に対応したファーム (状態の [15] を返す)
+  i.flickTog = (u8(r, 6) & 0x20) !== 0; // トグル入力のキー (QK_KB_31) があるファーム。Vial 版の行キーは、これがあれば 0x7E20 から、なければ 0x7E1F から
   i.year = u8(r, 7); i.month = u8(r, 8); i.day = u8(r, 9); i.hour = u8(r, 10); i.minute = u8(r, 11);
   if (i.pointing === PT_JOYSTICK) {
     i.speedMin = u8(r, 12); i.speedMax = u8(r, 13); i.speedStep = u8(r, 14); i.speedDefault = u8(r, 15);
