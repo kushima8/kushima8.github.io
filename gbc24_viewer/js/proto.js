@@ -6,6 +6,7 @@ export const USB_VID = 0x3938, USB_PID = 0x3234;
 export const VIEWER_PROTO = 2; // このページが読める取り決めの版
 export const Reply = { OK: 'OK', LOCKED: 'LOCKED', UNSUPPORTED: 'UNSUPPORTED', BUSY: 'BUSY', BAD: 'BAD' };
 export const PT_NONE = 0, PT_JOYSTICK = 1, PT_TRACKBALL = 2;
+export const FLICK_POS_DIR = [0, 4, 1, 2, 3]; // 行キーの文字の位置 (0 中央 / 1 左 / 2 上 / 3 右 / 4 下) → 倒す方向 (0 なし / 1 上 / 2 右 / 3 下 / 4 左)
 
 const u8 = (r, i) => r[i] & 0xFF;
 export const le16 = (r, i) => (r[i] & 0xFF) | ((r[i + 1] & 0xFF) << 8);
@@ -33,7 +34,7 @@ export function dirMask(version, d) {
 export function newState() {
   return { version: 0, pointing: 0, vialLocked: false, matrix: new Array(ROWS).fill(0), layerState: 0, defaultLayerState: 0,
     mods: 0, encCw: 0, encCcw: 0, tdIndex: 0, tdCount: 0, tdPressed: false, tdFinished: false,
-    joyMode: 0, joyCal: 0, joyDir: 0, joyRawX: 0, joyRawY: 0, flickAlpha: false, flickKey: 0, flickDir: 0, tbScroll: false, tbAmlEnabled: false, tbHaveBall: false, tbTotalX: 0, tbTotalY: 0 };
+    joyMode: 0, joyCal: 0, joyDir: 0, joyRawX: 0, joyRawY: 0, flickAlpha: false, flickKey: 0, flickDir: 0, flickTap: false, flickTog: 0, tbScroll: false, tbAmlEnabled: false, tbHaveBall: false, tbTotalX: 0, tbTotalY: 0 };
 }
 
 export function parseState(r) {
@@ -63,7 +64,13 @@ export function parseState(r) {
     s.flickAlpha = (f & 0x80) !== 0;   // 英字 (false = かな)
     s.flickDir = (f >> 4) & 0x07;      // 倒している方向 (0 なし / 1 上 / 2 右 / 3 下 / 4 左)
     s.flickKey = f & 0x0F;             // 押している行キー + 1 (0 = なし。User 0 が 1)
+    s.flickTog = u8(r, 24);            // トグル入力: bit0-3 直前に出した行キー + 1 (0 = 次は新しい文字) / bit4-6 その文字の位置 (0 中央 / 1 左 / 2 上 / 3 右 / 4 下)
   } else if (s.pointing === PT_TRACKBALL) {
+    const f = u8(r, 15);               // トグル入力だけ。bit4-6 は、いま出した文字の位置 (0 中央 / 1 左 / 2 上 / 3 右 / 4 下)
+    s.flickAlpha = (f & 0x80) !== 0;
+    s.flickDir = FLICK_POS_DIR[(f >> 4) & 0x07] || 0;
+    s.flickKey = f & 0x0F;
+    s.flickTap = true;                 // 倒していない (向きの三角を出さない)
     s.tbScroll = (u8(r, 16) & 1) !== 0;
     s.tbAmlEnabled = (u8(r, 16) & 2) !== 0;
     s.tbHaveBall = (u8(r, 16) & 4) !== 0;

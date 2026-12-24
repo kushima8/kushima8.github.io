@@ -127,7 +127,7 @@
 <figure class="s"><img src="img/gbc24_viewer_manual/00_cover.png" width="1170" height="1140" alt="GBC24 Viewer ブラウザ版の画面"><figcaption>GBC24 Viewer ブラウザ版の画面（本書の画面は、デモ表示で撮っています）</figcaption></figure>
 
 <ul class="spec">
-  <li><b>版</b>1.3.2-web</li>
+  <li><b>版</b>1.3.3-web</li>
   <li><b>使えるブラウザ</b>PC（Windows・macOS・Linux・Chromebook）の Chrome と Edge</li>
   <li><b>小窓</b>Chrome・Edge の 116 以降</li>
   <li><b>使えるファームウェア</b>GBC24 の QMK 版（Remap で設定するもの）。Vial 版でも使えます（<a href="#vial">13 章</a>）</li>
@@ -303,7 +303,8 @@ Firefox・Safari と、スマホ・タブレットのブラウザでは、GBC24 
   <li>別名称を付けた行キーは、別名称が出ます。文字を選んでいる間（②のとき）だけ、5 つの文字に変わります。</li>
   <li>入力の履歴（<a href="#pip">9 章</a>）には、行の名前（「あ」「か」など。英字のときは「ABC」「DEF」など）が出ます。</li>
   <li>「トグル入力 切替」は、トグル入力のオン・オフのキーです。今の状態は画面に出ません。</li>
-  <li>フリック入力に対応していない古いファームウェアと、トラックボールの GBC24 では、行キーは「User 0」のように出ます。</li>
+  <li>トグル入力では、続けて押すたびに、入力される文字が大きく濃くなります。三角は出ません。</li>
+  <li>フリック入力に対応していない古いファームウェアでは、行キーは「User 0」のように出ます。</li>
 </ul>
 
 <!-- ============================================================ 5 -->
@@ -660,7 +661,7 @@ EXE 版・別の PC・別のブラウザとのあいだで、別名称・隠し�
   <tr><td class="wrapok">「このブラウザでは GBC24 とつなげません」と出る</td><td class="wrapok">PC の Chrome か Edge で開いてください</td></tr>
   <tr><td class="wrapok">「このファームは入力表示に対応していません」と出る</td><td class="wrapok">ファームウェアを最新版にしてください（<a href="#prepare">1 章</a>）</td></tr>
   <tr><td class="wrapok">「ファームがこのページより新しい版です」と出る</td><td class="wrapok">ページを読み込み直してください（<kbd>F5</kbd>）</td></tr>
-  <tr><td class="wrapok">フリック入力のキーが「User 0」のように出る</td><td class="wrapok">ファームウェアを最新版にしてください（<a href="#prepare">1 章</a>）。トラックボールの GBC24 では、フリック入力は使えません</td></tr>
+  <tr><td class="wrapok">フリック入力のキーが「User 0」のように出る</td><td class="wrapok">ファームウェアを最新版にしてください（<a href="#prepare">1 章</a>）</td></tr>
   <tr><td class="wrapok">「Vial がロック中」と出る</td><td class="wrapok">ヘッダーの左端の水色の鍵のボタンから外します（<a href="#vial">13 章</a>）</td></tr>
   <tr><td class="wrapok">「切断中」と出る</td><td class="wrapok">ヘッダーの左端の差し込みの絵（再接続する）を押してください</td></tr>
   <tr><td class="wrapok">キーを押しても光らない・止まったまま</td><td class="wrapok">差し込みの絵のボタンを 2 回押してください（切断 → 再接続）。直らないときは、ページを読み込み直すか、GBC24 をつなぎ直します</td></tr>
@@ -749,7 +750,7 @@ EXE 版・別の PC・別のブラウザとのあいだで、別名称・隠し�
 
 <footer>
   <div class="wrap">
-    <p>GBC24 Viewer ブラウザ版 説明書（版 1.3.2-web）</p>
+    <p>GBC24 Viewer ブラウザ版 説明書（版 1.3.3-web）</p>
     <p>© 電脳甲板工廠 / kushima8</p>
   </div>
 </footer>

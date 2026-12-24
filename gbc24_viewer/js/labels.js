@@ -1,6 +1,7 @@
 // キーコード → キーの上に書く文字 (PC 版 labels.cpp / Android 版 Labels.java の移植。仕様書「表示の規則」)
 import { CODE, LABEL, QMK } from './keynames.js';
 import { ARR } from './geom.js';
+import { FLICK_POS_DIR } from './proto.js';
 
 export const NORMAL = 0, NONE = 1, TRANS = 2;
 
@@ -65,8 +66,9 @@ export const FLICK_NOSEL = 5;
 /** フリック入力の行キーに書く形。倒さない・左・上・右・下の 5 文字を flick に入れる (キーの中央と四方に書く)。英字は大文字で書く。
  *  押している間 (dir = 0 倒していない / 1 上 / 2 右 / 3 下 / 4 左) は、いま選んでいる文字が何番目かを flickSel に入れ (その文字だけを大きく濃く書く)、
  *  倒している方向を flickDir に入れる (その側に三角を描く)。文字がない方向に倒しているときは FLICK_NOSEL (どれも大きくしない。三角も出さない)。
+ *  トグル入力で選んでいるとき (tap) は、倒していないので flickDir は 0 のまま (三角を出さない)。
  *  押していない間 (dir = -1) は、flickSel は -1 */
-export function flickLabel(i, alpha, dir) {
+export function flickLabel(i, alpha, dir, tap = false) {
   const l = newLbl();
   const row = flickRowName(i, alpha);
   const chars = FLICK_CHAR[alpha ? 1 : 0][i];
@@ -76,9 +78,20 @@ export function flickLabel(i, alpha, dir) {
   l.flick = chars;
   if (dir >= 0) {
     l.flickSel = chars[n] ? n : FLICK_NOSEL;
-    l.flickDir = chars[n] ? dir : 0;
+    l.flickDir = chars[n] && !tap ? dir : 0;
   }
   return l;
+}
+
+/** 押している行キー i で、いま選んでいる文字 ({dir, tap}。tap = トグル入力で選んでいる)。
+ *  トラックボール構成は、押した時点で出した文字がそのまま入っている。ジョイスティック構成のトグル入力は離したときに文字を出すので、
+ *  同じ行キーを続けて押している間は「直前に出した文字の次」(文字のない位置と、や行の（ ）は飛ばす。ファームの flick_send と同じ) */
+export function flickPick(st, i) {
+  if (st.flickTap || st.flickDir || st.flickKey !== i + 1 || (st.flickTog & 0x0F) !== i + 1) return { dir: st.flickDir, tap: st.flickTap };
+  const chars = FLICK_CHAR[st.flickAlpha ? 1 : 0][i];
+  let d = (st.flickTog >> 4) & 0x07;
+  do { d = d >= 4 ? 0 : d + 1; } while (d && (!chars[d] || (i === 7 && !st.flickAlpha && (d & 1))));
+  return { dir: FLICK_POS_DIR[d], tap: true };
 }
 
 const jpMap = new Map(JP.map((e) => [e[0], e]));

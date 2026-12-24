@@ -102,7 +102,7 @@ export class ViewerView {
     this.keyGap = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
     this.prevRaw = new Array(ROWS).fill(0);
     this.dirLit = new Array(5).fill(0); this.prevDirs = 0;
-    this.flickMem = {};                                   // フリック入力: 行キーごとの、最後の見え方 (held = 押していた / weak = 枠だけだった / dir = 倒していた方向 / done = 倒してから中心に戻した)
+    this.flickMem = {};                                   // フリック入力: 行キーごとの、最後の見え方 (held = 押していた / weak = 枠だけだった / dir = 選んでいた文字の方向 / tap = トグル入力で選んでいた / done = 倒してから中心に戻した)
     this.animInit = false; this.lastCw = 0; this.lastCcw = 0;
     this.needle = 0; this.shown = 0; this.runStart = 0; this.lastTurn = 0; this.turnCount = 0; this.turnSide = 0;
     this.lastTbX = 0; this.lastTbY = 0; this.flowX = 0; this.flowY = 0; this.lastRoll = -1e9;
@@ -299,7 +299,8 @@ export class ViewerView {
     if (f >= 0) {
       // 押している間は、別名称があっても 5 文字を出し、いま選んでいる文字を強調する (゛゜小 は倒さないので名前のまま)
       const st = m.st, held = st.flickKey === f + 1 && f !== Lb.FLICK_MARK;
-      const l = Lb.flickLabel(f, st.flickAlpha, held ? st.flickDir : -1);
+      const p = held ? Lb.flickPick(st, f) : null;
+      const l = Lb.flickLabel(f, st.flickAlpha, p ? p.dir : -1, p ? p.tap : false);
       return held ? l : this.withAlias(kc, l);
     }
     return this.withAlias(kc, Lb.keyLabel(kc, tdOf(m, kc)));
@@ -312,11 +313,15 @@ export class ViewerView {
   flickLook(m, kc, l, k, down, id) {
     const f = this.flickIndex(m, kc);
     if (f < 0 || f === Lb.FLICK_MARK) return l;
-    const mem = this.flickMem[id] || (this.flickMem[id] = { held: false, weak: false, done: false, dir: 0 });
-    if (!k.lit || (down && !mem.held)) { mem.weak = mem.done = false; mem.dir = 0; }
+    const mem = this.flickMem[id] || (this.flickMem[id] = { held: false, weak: false, done: false, dir: 0, tap: false });
+    if (!k.lit || (down && !mem.held)) { mem.weak = mem.done = mem.tap = false; mem.dir = 0; }
     if (down) {
       mem.weak = m.st.flickKey !== f + 1;
-      if (!mem.weak) { mem.done = !m.st.flickDir && (mem.done || mem.dir > 0); mem.dir = m.st.flickDir; }
+      if (!mem.weak) {
+        const p = Lb.flickPick(m.st, f);
+        mem.done = !p.tap && !p.dir && (mem.done || (mem.dir > 0 && !mem.tap));
+        mem.dir = p.dir; mem.tap = p.tap;
+      }
     }
     mem.held = down;
     if (m.st.flickKey === f + 1) {
@@ -325,7 +330,7 @@ export class ViewerView {
       if (!k.lit) return l;
       if (mem.weak) { k.weak = !k.hide; return l; }
       if (!l.flick) return l;
-      l = Lb.flickLabel(f, m.st.flickAlpha, mem.dir);
+      l = Lb.flickLabel(f, m.st.flickAlpha, mem.dir, mem.tap);
     }
     if (mem.done && l.flick) l.flickSel = Lb.FLICK_NOSEL;
     return l;
