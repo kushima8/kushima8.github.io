@@ -102,7 +102,7 @@ export class ViewerView {
     this.keyGap = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
     this.prevRaw = new Array(ROWS).fill(0);
     this.dirLit = new Array(5).fill(0); this.prevDirs = 0;
-    this.flickLast = { key: 0, dir: 0 };                  // フリック入力: 最後に対象だった行キー + 1 と、そのとき倒していた方向
+    this.flickMem = {};                                   // フリック入力: 行キーごとの、最後の見え方 (held = 押していた / weak = 枠だけだった / dir = 倒していた方向 / done = 倒してから中心に戻した)
     this.animInit = false; this.lastCw = 0; this.lastCcw = 0;
     this.needle = 0; this.shown = 0; this.runStart = 0; this.lastTurn = 0; this.turnCount = 0; this.turnSide = 0;
     this.lastTbX = 0; this.lastTbY = 0; this.flowX = 0; this.flowY = 0; this.lastRoll = -1e9;
@@ -305,14 +305,29 @@ export class ViewerView {
   }
 
   /** 光っている行キーの見え方を決める (down = 今も押している)。フリックの対象は、最後に押した行キー 1 つだけ (st.flickKey)。
-   *  押したままでも、もうフリックの対象ではない行キーは枠だけにする (k.weak)。離したあと光が残っている間は、最後に選んでいた文字のまま */
-  flickLook(m, kc, l, k, down) {
+   *  押したままでも、もうフリックの対象ではない行キーは枠だけにする (k.weak)。
+   *  離したあと光が残っている間は、離す直前の見え方のまま (枠だけだった行キーは枠だけ、光っていた行キーは最後に選んでいた文字)。
+   *  倒してから中心に戻すと、その時点で文字が入力され、離しても何も入力されない。この間 (done) は FLICK_NOSEL (どれも大きくしない) */
+  flickLook(m, kc, l, k, down, id) {
     const f = this.flickIndex(m, kc);
     if (f < 0 || f === Lb.FLICK_MARK) return l;
-    if (m.st.flickKey === f + 1) return down || k.lit ? l : this.withAlias(kc, Lb.flickLabel(f, m.st.flickAlpha, -1));   // 同じ行キーをほかにも置いているとき、押した方だけ
-    if (!k.lit) return l;
-    if (down) { k.weak = !k.hide; return l; }
-    return l.flick ? Lb.flickLabel(f, m.st.flickAlpha, this.flickLast.key === f + 1 ? this.flickLast.dir : 0) : l;
+    const mem = this.flickMem[id] || (this.flickMem[id] = { held: false, weak: false, done: false, dir: 0 });
+    if (!k.lit || (down && !mem.held)) { mem.weak = mem.done = false; mem.dir = 0; }
+    if (down) {
+      mem.weak = m.st.flickKey !== f + 1;
+      if (!mem.weak) { mem.done = !m.st.flickDir && (mem.done || mem.dir > 0); mem.dir = m.st.flickDir; }
+    }
+    mem.held = down;
+    if (m.st.flickKey === f + 1) {
+      if (!down && !k.lit) return this.withAlias(kc, Lb.flickLabel(f, m.st.flickAlpha, -1));   // 同じ行キーをほかにも置いているとき、押した方だけ
+    } else {
+      if (!k.lit) return l;
+      if (mem.weak) { k.weak = !k.hide; return l; }
+      if (!l.flick) return l;
+      l = Lb.flickLabel(f, m.st.flickAlpha, mem.dir);
+    }
+    if (mem.done && l.flick) l.flickSel = Lb.FLICK_NOSEL;
+    return l;
   }
 
   /** 表示するレイヤーでのラベル。透過なら下のレイヤーで効く割り当てを under に入れる */
@@ -827,7 +842,6 @@ export class ViewerView {
         this.keyLit[r][c] = now;
       }
     }
-    if (live && st.flickKey) { this.flickLast.key = st.flickKey; this.flickLast.dir = st.flickDir; }
     let newDir;
     {
       let dirs = 0;
@@ -902,7 +916,7 @@ export class ViewerView {
       kl.hide = hide || (kh && (this.overlay || !hub.showHiddenNormal));
       kl.faint = !kl.hide && kh;
       if (statSum && statSum[hidBit(k.r, k.c)]) kl.heat = statSum[hidBit(k.r, k.c)] / statMax;
-      if (m.keymapValid) l = this.flickLook(m, m.keymap[Math.min(view, m.layerCount - 1)][k.r][k.c], l, kl, live && (st.matrix[k.r] & (1 << k.c)) !== 0);
+      if (m.keymapValid) l = this.flickLook(m, m.keymap[Math.min(view, m.layerCount - 1)][k.r][k.c], l, kl, live && (st.matrix[k.r] & (1 << k.c)) !== 0, k.r * COLS + k.c);
       this.drawKey(L, k.x, k.y, k.w, k.h, l, lu[1], kl);
       this.parts.push({ r: R4(L.X(k.x), L.Y(k.y), L.X(k.x + k.w), L.Y(k.y + k.h)), row: k.r, col: k.c, enc: -1 });
     }
